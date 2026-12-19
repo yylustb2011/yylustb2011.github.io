@@ -19,3 +19,14 @@ mjx-container[display="true"] {overflow-x:auto;overflow-y:hidden;padding:.45em 0
   #navbar .dropdown-toggle {padding-inline:.38rem}
   #navbar .navbar-brand {margin-right:.5rem}
 }
+
+/* Keep tool logos visible at all card widths. */
+.index-img img[src$="/img/index/git.png"],
+.index-img img[src$="/img/index/hexo.png"],
+.index-img img[src$="/img/index/latex.png"],
+.index-img img[src$="/img/index/nodejs.png"],
+.index-img img[src$="/img/index/vscode.png"] {
+  object-fit:contain;
+  background-color:#fff;
+}
+.index-img img[src$="/img/index/nodejs.png"] {padding:1rem}
