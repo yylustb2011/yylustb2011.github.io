@@ -25,8 +25,12 @@ mjx-container[display="true"] {overflow-x:auto;overflow-y:hidden;padding:.45em 0
 .index-img img[src$="/img/index/hexo.png"],
 .index-img img[src$="/img/index/latex.png"],
 .index-img img[src$="/img/index/nodejs.png"],
-.index-img img[src$="/img/index/vscode.png"] {
+.index-img img[src$="/img/index/vscode.png"],
+.index-img img[src$="/img/index/word.png"] {
   object-fit:contain;
   background-color:#fff;
 }
-.index-img img[src$="/img/index/nodejs.png"] {padding:1rem}
+.index-img img[src$="/img/index/nodejs.png"],
+.index-img img[src$="/img/index/word.png"] {padding:1rem}
+
+.index-img img[src$="/img/index/circuit.svg"] {object-fit:contain;background:#f3f8fb}

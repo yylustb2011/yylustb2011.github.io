@@ -1,0 +1,7 @@
+.circuit-lab {display:block;width:100%;margin:1.2rem auto;border:0;border-radius:12px}
+.circuit-loop {height:451px}
+.circuit-curve {height:524px}
+.circuit-phasors {height:584px}
+@media (max-width:780px){
+  .circuit-phasors {height:680px}
+}

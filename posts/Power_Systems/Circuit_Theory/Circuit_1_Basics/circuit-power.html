@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>功率三角形与线路损耗</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#163750;background:#f2f7fa;font:15px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:620px;margin:auto;padding:14px 12px}
+header,section,.ticks{display:flex;align-items:center;justify-content:space-between}
+header{gap:4px;flex-wrap:wrap;font-size:16px;font-weight:bold}
+output{color:#ae4617}
+input{display:block;width:100%;margin:7px 0 0;accent-color:#07786e;height:24px}
+.ticks{font-size:12px;color:#496479}
+svg{display:block;width:100%;height:207px;font:bold 15px 'Segoe UI',sans-serif}
+section{border-top:1px solid #cbdce5;padding-top:10px;text-align:center;gap:4px}
+section div{flex:1;font-size:13px}
+b{display:block;font-size:clamp(15px,3vw,20px)}
+p{text-align:center;font-size:14px;margin:5px 0 0}
+</style>
+</head>
+<body>
+<main>
+<header><label for="q">负载无功 Q</label><output id="value" for="q"></output></header>
+<input id="q" type="range" min="-3" max="3" step="0.1" value="3" list="stops">
+<datalist id="stops"><option value="-3"></option><option value="0"></option><option value="3"></option></datalist>
+<div class="ticks"><span>−3 容性</span><span>0</span><span>+3 感性</span></div>
+<svg viewBox="0 0 260 210" role="img" aria-label="横向有功功率为 4 kW，竖向无功功率可调，斜边为视在功率">
+<path d="M56 13V196M30 105H232" fill="none" stroke="#b2c9d5"/>
+<path id="area" fill="#067a7412"/>
+<path id="hyp" fill="none" stroke="#235ca5" stroke-width="4"/>
+<path id="side" fill="none" stroke="#bb4d10" stroke-width="4"/>
+<path d="M56 105H176" stroke="#05776d" stroke-width="4"/>
+<circle cx="56" cy="105" r="4" fill="#163750"/><circle id="tip" cx="176" r="5" fill="#235ca5"/>
+<text id="pLabel" x="116" fill="#05776d" text-anchor="middle">P = 4 kW</text>
+<text id="qLabel" x="188" fill="#ac4211">Q</text>
+<text id="sLabel" text-anchor="middle" fill="#235ca5"></text>
+</svg>
+<section aria-live="polite">
+<div>功率因数<b id="pf"></b></div>
+<div>电流<b id="amps"></b></div>
+<div>线路损耗<b id="loss"></b></div>
+</section>
+<p id="angle"></p>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+function update() {
+  const q = Number(byId('q').value);
+  const s = Math.hypot(4,q);
+  const amps = 1000*s/200;
+  const y = 105 - 30*q;
+  const direction = q < 0 ? -1 : 1;
+  const phi = Math.atan2(q,4)*180/Math.PI;
+  byId('value').textContent = (q>0?'+':'')+q.toFixed(1)+' kvar';
+  byId('area').setAttribute('d','M56 105H176V'+y+'Z');
+  byId('side').setAttribute('d','M176 105V'+y);
+  byId('hyp').setAttribute('d','M56 105L176 '+y);
+  byId('tip').setAttribute('cy',y);
+  byId('pLabel').setAttribute('y',111+23*direction);
+  byId('qLabel').setAttribute('y',111-15*q);
+  byId('qLabel').textContent = q===0?'Q = 0':'Q';
+  byId('sLabel').setAttribute('transform','translate(116 '+(105-15*q)+') rotate('+(-phi)+')');
+  byId('sLabel').setAttribute('y',direction>0?-10:22);
+  byId('sLabel').textContent = 'S = '+s.toFixed(2)+' kVA';
+  byId('pf').textContent = (4/s).toFixed(3);
+  byId('amps').textContent = amps.toFixed(2)+' A';
+  byId('loss').textContent = (amps*amps).toFixed(1)+' W';
+  byId('angle').textContent = q===0?'电流与电压同相':'电流'+(q>0?'滞后':'超前')+'电压 '+Math.abs(phi).toFixed(2)+'°';
+}
+byId('q').addEventListener('input',update);
+update();
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>正弦波与相量</title>
+<link rel="stylesheet" href="circuits.css">
+<style>
+#plots{display:flex;align-items:center;margin:0 auto}
+#plots svg:first-child{width:63%}
+#plots svg:last-child{width:37%}
+svg{font-size:15px;fill:#183950;overflow:visible}
+#iWave,#iLine{stroke-dasharray:6 3}
+#legend{display:flex;justify-content:center;gap:14px;font-weight:600;margin:8px 0}
+#legend span:first-child{color:var(--green)}
+#legend span:last-child{color:var(--red)}
+.stats{grid-template-columns:repeat(2,1fr)}
+@media(max-width:500px){
+  #plots{flex-direction:column}
+  #plots svg:first-child{width:100%;height:151px}
+  #plots svg:last-child{width:100%;height:159px}
+  #legend{font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><label for="phase">相位差 φ = θᵤ − θᵢ</label><output for="phase" id="degrees"></output></header>
+<input id="phase" type="range" min="-90" max="90" value="36.87" step="0.01">
+<div class="scale"><span>−90° 超前</span><span>0° 同相</span><span>+90° 滞后</span></div>
+<nav aria-label="相位差预设"><button value="-36.87">超前 36.87°</button><button value="0">同相</button><button value="36.87">滞后 36.87°</button></nav>
+<div id="legend"><span>━ 电压 200 V</span><span>┄ 电流 25 A</span></div>
+<div id="plots">
+<svg viewBox="0 0 386 214" role="img" aria-label="电压和电流各自除以峰值，竖线标出当前时间">
+<g stroke="#c3d4df" fill="none"><path d="M32 30H368M32 102H368M32 174H368M32 30V174M116 30V174M200 30V174M284 30V174M368 30V174"/></g>
+<g text-anchor="end"><text x="24" y="35">1</text><text x="24" y="107">0</text><text x="24" y="179">−1</text></g>
+<g text-anchor="middle"><text x="32" y="198">0</text><text x="116" y="198">5</text><text x="200" y="198">10</text><text x="284" y="198">15</text><text x="368" y="198">20</text></g>
+<text x="32" y="17">瞬时值 / 峰值</text><text x="368" y="17" text-anchor="end">t / ms</text>
+<g fill="none" stroke-width="3"><path id="uWave" stroke="#007972"/><path id="iWave" stroke="#bd4c19"/></g>
+<path id="cursor" stroke="#526982" stroke-width="1.5"/>
+<circle id="uDot" r="5" fill="#007972"/><circle id="iDot" r="4" fill="#bd4c19"/>
+</svg>
+<svg viewBox="0 0 222 214" role="img" aria-label="两根归一化的旋转向量，实轴投影对应左侧波形的当前高度">
+<defs>
+<marker id="green" orient="auto" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6"><path d="M0 1L12 6L0 11Z" fill="#007972"/></marker>
+<marker id="orange" orient="auto" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6"><path d="M0 1L12 6L0 11Z" fill="#bd4c19"/></marker>
+</defs>
+<circle cx="107" cy="106" r="78" fill="white" stroke="#c1d5e0"/>
+<path d="M12 106H199M107 13V196" stroke="#9bb3c4"/>
+<text x="115" y="20">虚轴</text><text x="212" y="96" text-anchor="end">实轴</text>
+<path id="arc" fill="none" stroke="#8292a8" stroke-width="1.7"/>
+<g fill="none" stroke-dasharray="3 3"><path id="uProj" stroke="#007972"/><path id="iProj" stroke="#bd4c19"/></g>
+<path id="uLine" stroke="#007972" marker-end="url(#green)" stroke-width="4"/>
+<path id="iLine" stroke="#bd4c19" marker-end="url(#orange)" stroke-width="3"/>
+<circle cx="107" cy="106" r="3" fill="#173451"/>
+</svg>
+</div>
+<header><label for="time">观察时刻 t</label><output id="ms" for="time"></output></header>
+<input type="range" id="time" min="0" max="20" step="0.05" value="0">
+<div class="scale"><span>0 ms</span><span>10 ms</span><span>20 ms</span></div>
+<div class="stats">
+<div>瞬时电压 u(t)<b id="v"></b></div><div>瞬时电流 i(t)<b id="a"></b></div>
+<div>电流相量 / A<b id="vector"></b></div><div>电流峰值相对电压<b id="delay"></b></div>
+</div>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const path=(id,data)=>el(id).setAttribute('d',data);
+const tau=2*Math.PI;
+const fmt=(x,n=2)=>(Math.abs(x)<0.5*10**(-n)?0:x).toFixed(n);
+function wave(offset){
+  return Array.from({length:241},(_,i)=>(i?'L':'M')+(32+i*1.4).toFixed(2)+' '+(102-72*Math.cos(tau*i/240-offset)).toFixed(3)).join(' ');
+}
+function update(){
+  const deg=Number(el('phase').value),phi=deg*tau/360,t=Number(el('time').value),wt=t*tau/20,x=32+t*16.8;
+  el('degrees').textContent=fmt(deg)+'°';
+  el('ms').textContent=fmt(t)+' ms';
+  path('cursor','M'+x+' 23V180');
+  const tips=[];
+  for(const [key,angle] of [['u',wt],['i',wt-phi]]){
+    const c=Math.cos(angle), s=Math.sin(angle), px=107+78*c, py=106-78*s;
+    el(key+'Dot').setAttribute('cx',x);
+    el(key+'Dot').setAttribute('cy',102-72*c);
+    path(key+'Line','M107 106L'+px+' '+py);
+    path(key+'Proj','M'+px+' '+py+'V106');
+    tips.push((107+34*c)+' '+(106-34*s));
+  }
+  path('arc','M'+tips[0]+' A34 34 0 0 '+(deg>0?1:0)+' '+tips[1]);
+  el('v').textContent=fmt(200*Math.SQRT2*Math.cos(wt))+' V';
+  el('a').textContent=fmt(25*Math.SQRT2*Math.cos(wt-phi))+' A';
+  el('vector').textContent=fmt(25*Math.cos(phi))+(deg>0?' − j':' + j')+fmt(25*Math.abs(Math.sin(phi)));
+  el('delay').textContent=deg===0?'同时到达':(deg>0?'晚 ':'早 ')+fmt(Math.abs(deg)/18)+' ms';
+}
+function phaseChanged(){
+  path('iWave',wave(Number(el('phase').value)*tau/360));
+  document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.value)===Number(el('phase').value))));
+  update();
+}
+el('phase').addEventListener('input',phaseChanged);
+el('time').addEventListener('input',update);
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{el('phase').value=b.value;el('time').value=0;phaseChanged()});
+path('uWave',wave(0));
+phaseChanged();
+</script>
+<script src="circuit-frame.js"></script>
+</body></html>

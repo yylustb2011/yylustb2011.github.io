@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>端电压、线路压降与负载功率</title>
+<link rel="stylesheet" href="circuits.css">
+<style>
+#loop{height:150px;display:flex;align-items:center;justify-content:center;min-width:0}
+#loop svg{width:100%;min-width:0;height:100%;max-height:150px;max-width:620px!important}
+#loop .node rect{stroke-width:2px!important}
+#loop .edgePaths path{stroke-width:2px}
+#curve{height:220px}
+[hidden]{display:none!important}
+#note{font-weight:600}
+@media(max-width:450px){#loop{height:112px}#loop svg{max-height:112px}#curve{height:175px}}
+</style>
+</head>
+<body>
+<main>
+<header><label for="u">负载端电压 U</label><output id="volts" for="u">200 V</output></header>
+<input type="range" min="0" max="220" step="1" value="200" id="u">
+<div class="scale"><span>0 V · 短路</span><span>110 V</span><span>220 V · 空载</span></div>
+<nav aria-label="典型工作点">
+<button value="20">20 V</button><button value="110">110 V</button><button value="200">200 V</button><button value="220">空载</button>
+</nav>
+<div id="loop" role="img" aria-label="电源、线路电阻和可调负载组成闭合回路">
+<span>220 V 电源 → 线路 1 Ω → 可调负载 → 回线</span>
+</div>
+<svg id="curve" hidden viewBox="0 0 490 214" aria-label="电压功率曲线，圆点指示当前负载功率" role="img" font-size="15" fill="#153753">
+<path d="M47 28V176H462" fill="none" stroke="#607c91"/>
+<path d="M47 55H443M47 136H443M47 46H443" stroke="#9bb6c7" stroke-dasharray="4 4"/>
+<path d="M47 176 Q245 -66 443 176" stroke="#007972" stroke-width="3" fill="none"/>
+<g text-anchor="end"><text x="40" y="51">13</text><text x="40" y="141">4</text></g>
+<g text-anchor="middle"><text x="47" y="197">0</text><text x="83" y="197">20</text><text x="245" y="197">110</text><text x="407" y="197">200</text><text x="443" y="197">220</text></g>
+<text x="14" y="17">P / kW</text><text x="484" y="182" text-anchor="end">U / V</text>
+<text x="245" y="32" fill="#006f66" text-anchor="middle">峰值 12.1 kW</text>
+<path id="guides" fill="none" stroke="#b94414" stroke-dasharray="4 3" stroke-width="1.6"/>
+<circle id="other" r="5" fill="#fff" stroke="#b94414" stroke-width="2"/>
+<circle id="point" r="6" fill="#b94414" stroke="white" stroke-width="1.6"/>
+</svg>
+<div class="stats" aria-live="polite">
+<div>负载电阻<b id="res"></b></div><div>线路电流<b id="amps"></b></div><div>线路压降<b id="drop"></b></div>
+<div>电源送出<b id="send"></b></div><div>负载吸收<b id="load"></b></div><div>线路损耗<b id="loss"></b></div>
+</div>
+<p id="note"></p>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const curve=location.search==='?curve';
+el('loop').hidden=curve;
+el('curve').toggleAttribute('hidden',!curve);
+function update(){
+  const u=Number(el('u').value), i=220-u, p=u*i;
+  const r=i===0?'∞':Number((u/i).toFixed(3));
+  const volts=u+' V';
+  const power=w=>w.toLocaleString('en-US')+' W';
+  const values={volts,res:r+' Ω',amps:i+' A',drop:(220-u)+' V',send:power(220*i),load:power(p),loss:power(i*i)};
+  for(const [id,value] of Object.entries(values))el(id).textContent=value;
+  document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.value)===u)));
+  if(curve){
+    const x=47+1.8*u, x2=47+1.8*(220-u), y=176-p/100;
+    el('guides').setAttribute('d','M47 '+y+'H'+Math.max(x,x2)+' M'+x+' 176V'+y+' M'+x2+' 176V'+y);
+    for(const [id,pos] of [['point',x],['other',x2]]){
+      el(id).setAttribute('cx',pos);
+      el(id).setAttribute('cy',y);
+    }
+    el('note').textContent=u===110?'两个交点在峰值处重合。':'实心点 '+u+' V 与空心点 '+(220-u)+' V 对应相同的负载功率。';
+  }else{
+    const label=el('loop').querySelector('.node.load .nodeLabel');
+    if(label) label.textContent='负载 '+volts;
+    el('note').textContent=u===220?'开路时没有电流，负载端电压等于电源电压。':u===0?'理想短路时，功率全部消耗在线路上。':'功率平衡　'+values.send+' = '+values.load+' + '+values.loss;
+  }
+}
+el('u').addEventListener('input',update);
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{el('u').value=b.value;update()});
+update();
+if(!curve){
+  const script=document.createElement('script');
+  script.src='./mermaid.min.js';
+  script.onload=async()=>{
+    mermaid.initialize({startOnLoad:false,theme:'base',themeVariables:{fontSize:'19px',fontFamily:'sans-serif',lineColor:'#3c5a75',edgeLabelBackground:'#f3f8fb'},flowchart:{htmlLabels:true,rankSpacing:40,nodeSpacing:36,padding:12}});
+    const source=`flowchart LR
+  E("电源 220 V") -->|电流 I| R["线路 1 Ω"]
+  R --> L["负载 200 V"]
+  L -->|回线| E
+  classDef src fill:#e1ebff,stroke:#3767ad,color:#163963
+  classDef line fill:#dbf4ee,stroke:#087768,color:#074f4a
+  classDef load fill:#fff0df,stroke:#b75d23,color:#893911
+  class E src
+  class R line
+  class L load`;
+    const {svg}=await mermaid.render('dcLoop',source);
+    el('loop').innerHTML=svg;
+    update();
+  };
+  document.head.appendChild(script);
+}
+</script>
+<script src="circuit-frame.js"></script>
+</body></html>
