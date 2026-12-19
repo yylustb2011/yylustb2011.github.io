@@ -1,6 +1,7 @@
 ---
 title: Hexo · 04 分类网址中的下划线为什么变成短横线
 date: 2026-12-19 10:47:00
+index_img: /img/index/hexo.png
 categories: [常用工具, Hexo]
 tags: [Hexo, Fluid, 分类]
 permalink: posts/Software_Tools/Hexo_Fluid/Hexo_4_Slug/

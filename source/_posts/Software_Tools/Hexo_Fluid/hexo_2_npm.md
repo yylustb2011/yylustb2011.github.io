@@ -1,6 +1,7 @@
 ---
 title: Hexo · 02 离线安装缺包与依赖恢复
 date: 2026-12-19 10:49:00
+index_img: /img/index/hexo.png
 categories: [常用工具, Hexo]
 tags: [Hexo, Fluid, npm]
 permalink: posts/Software_Tools/Hexo_Fluid/Hexo_2_Npm/

@@ -1,6 +1,7 @@
 ---
 title: Hexo · 08 本地菜单依赖、文章配图与友链图片 404
 date: 2026-12-19 10:43:00
+index_img: /img/index/hexo.png
 categories: [常用工具, Hexo]
 tags: [Hexo, Fluid, 图片]
 permalink: posts/Software_Tools/Hexo_Fluid/Hexo_8_Assets/

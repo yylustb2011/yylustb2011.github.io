@@ -1,6 +1,7 @@
 ---
 title: Node.js · Node.js、JavaScript 和 npm
 date: 2026-12-19 10:37:00
+index_img: /img/index/nodejs.png
 categories: [常用工具, Node.js]
 permalink: posts/Software_Tools/Node_JS/Nodejs_1_Intro/
 math: true

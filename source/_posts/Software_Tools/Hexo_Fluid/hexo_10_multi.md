@@ -1,6 +1,7 @@
 ---
 title: Hexo · 10 在另一台电脑恢复站点
 date: 2026-12-19 10:41:00
+index_img: /img/index/hexo.png
 categories: [常用工具, Hexo]
 tags: [Hexo, Fluid, Git]
 permalink: posts/Software_Tools/Hexo_Fluid/Hexo_10_Multi/

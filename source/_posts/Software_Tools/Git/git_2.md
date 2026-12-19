@@ -1,6 +1,7 @@
 ---
 title: Git · 另一台电脑没有项目，首次克隆
 date: 2026-12-19 10:29:00
+index_img: /img/index/git.png
 categories: [常用工具, Git]
 permalink: posts/Software_Tools/Git/Git_2/
 math: true

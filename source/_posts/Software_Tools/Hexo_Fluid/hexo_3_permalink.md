@@ -1,6 +1,7 @@
 ---
 title: Hexo · 03 固定文章网址
 date: 2026-12-19 10:48:00
+index_img: /img/index/hexo.png
 categories: [常用工具, Hexo]
 tags: [Hexo, Fluid, 网址]
 permalink: posts/Software_Tools/Hexo_Fluid/Hexo_3_Permalink/

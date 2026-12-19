@@ -1,6 +1,7 @@
 ---
 title: Hexo · 07 数学公式、对齐与引用
 date: 2026-12-19 10:44:00
+index_img: /img/index/hexo.png
 categories: [常用工具, Hexo]
 tags: [Hexo, Fluid, MathJax]
 permalink: posts/Software_Tools/Hexo_Fluid/Hexo_7_Math/

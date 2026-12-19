@@ -1,6 +1,7 @@
 ---
 title: Hexo · 06 两行主类与单列子菜单
 date: 2026-12-19 10:45:00
+index_img: /img/index/hexo.png
 categories: [常用工具, Hexo]
 tags: [Hexo, Fluid, 导航]
 permalink: posts/Software_Tools/Hexo_Fluid/Hexo_6_Navigation/

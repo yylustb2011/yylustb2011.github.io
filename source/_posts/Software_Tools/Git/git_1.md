@@ -1,6 +1,7 @@
 ---
 title: Git · 本地已有文件，首次推送到 GitHub
 date: 2026-12-19 10:28:00
+index_img: /img/index/git.png
 categories: [常用工具, Git]
 permalink: posts/Software_Tools/Git/Git_1/
 math: true

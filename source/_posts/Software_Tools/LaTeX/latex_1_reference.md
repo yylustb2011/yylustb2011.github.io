@@ -1,6 +1,7 @@
 ---
 title: LaTeX · 公式编号与引用
 date: 2026-12-19 10:22:00
+index_img: /img/index/latex.png
 categories: [常用工具, LaTeX]
 permalink: posts/Software_Tools/LaTeX/Latex_1_Reference/
 math: true

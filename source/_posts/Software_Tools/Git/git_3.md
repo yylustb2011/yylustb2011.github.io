@@ -1,6 +1,7 @@
 ---
 title: Git · 另一台电脑已有项目，继续同步
 date: 2026-12-19 10:30:00
+index_img: /img/index/git.png
 categories: [常用工具, Git]
 permalink: posts/Software_Tools/Git/Git_3/
 math: true

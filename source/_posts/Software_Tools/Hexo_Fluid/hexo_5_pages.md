@@ -1,6 +1,7 @@
 ---
 title: Hexo · 05 恢复首页、归档、分类和标签
 date: 2026-12-19 10:46:00
+index_img: /img/index/hexo.png
 categories: [常用工具, Hexo]
 tags: [Hexo, Fluid, 导航]
 permalink: posts/Software_Tools/Hexo_Fluid/Hexo_5_Pages/

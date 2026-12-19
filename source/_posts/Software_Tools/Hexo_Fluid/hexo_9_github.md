@@ -1,6 +1,7 @@
 ---
 title: Hexo · 09 源码放 main，网页放 gh-pages
 date: 2026-12-19 10:42:00
+index_img: /img/index/hexo.png
 categories: [常用工具, Hexo]
 tags: [Hexo, Fluid, GitHub]
 permalink: posts/Software_Tools/Hexo_Fluid/Hexo_9_Github/

@@ -1,6 +1,7 @@
 ---
 title: Hexo · 01 安装 Hexo 和 Fluid
 date: 2026-12-19 10:50:00
+index_img: /img/index/hexo.png
 categories: [常用工具, Hexo]
 tags: [Hexo, Fluid, Node.js]
 permalink: posts/Software_Tools/Hexo_Fluid/Hexo_1_Install/
