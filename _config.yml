@@ -1,0 +1,57 @@
+title: 远大前程
+author: yylustb2011
+language: zh-CN
+timezone: Asia/Shanghai
+theme: fluid
+permalink: posts/:title/
+filename_case: 0
+future: true
+marked:
+  prependRoot: false
+per_page: 10
+category_map:
+  数学基础: Mathematical_Foundations
+  "微积分": Calculus
+  "线性代数": Linear_Algebra
+  "李代数": Lie_Algebra
+  数学优化: Mathematical_Optimization
+  "最小二乘": Least_Squares
+  "一阶方法": First_Order
+  "二阶方法": Second_Order
+  "随机优化": Stochastic_Optimization
+  "KKT条件": KKT_Conditions
+  "对偶理论": Duality_Theory
+  控制理论: Control_Theory
+  "线性系统": Linear_Systems
+  "最优控制": Optimal_Control
+  "自适应控制": Adaptive_Control
+  "Kalman滤波": Kalman_Filter
+  "鲁棒控制": Robust_Control
+  "MPC": MPC
+  电力系统: Power_Systems
+  "电路理论": Circuit_Theory
+  "电磁场": Electromagnetic_Fields
+  "电力系统分析": Power_System_Analysis
+  "电机拖动": Electric_Drives
+  硬件基础: Hardware_Fundamentals
+  "数字电路": Digital_Circuits
+  "模拟电路": Analog_Circuits
+  编程基础: Programming_Fundamentals
+  "C++": cpp
+  "JavaScript": JavaScript
+  "Python": Python
+  "PyTorch": PyTorch
+  "TensorFlow": TensorFlow
+  常用工具: Software_Tools
+  "VS Code": VS_Code
+  "Git": Git
+  "LaTeX": LaTeX
+  "Hexo": Hexo_Fluid
+  "Node.js": Node_JS
+
+url: https://yylustb2011.github.io
+root: /
+deploy:
+  type: git
+  repo: https://github.com/yylustb2011/yylustb2011.github.io.git
+  branch: gh-pages

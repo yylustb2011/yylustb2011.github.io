@@ -1,0 +1,110 @@
+navbar:
+  blog_title: 远大前程
+  menu:
+    - name: 首页
+      link: /
+    - name: 归档
+      link: /archives/
+    - name: 分类
+      link: /categories/
+    - name: 标签
+      link: /tags/
+    - name: "数学<br>基础"
+      submenu:
+        - name: "微积分"
+          link: /categories/Mathematical_Foundations/Calculus/
+        - name: "线性代数"
+          link: /categories/Mathematical_Foundations/Linear_Algebra/
+        - name: "李代数"
+          link: /categories/Mathematical_Foundations/Lie_Algebra/
+    - name: "数学<br>优化"
+      submenu:
+        - name: "最小二乘"
+          link: /categories/Mathematical_Optimization/Least_Squares/
+        - name: "一阶方法"
+          link: /categories/Mathematical_Optimization/First_Order/
+        - name: "二阶方法"
+          link: /categories/Mathematical_Optimization/Second_Order/
+        - name: "随机优化"
+          link: /categories/Mathematical_Optimization/Stochastic_Optimization/
+        - name: "KKT条件"
+          link: /categories/Mathematical_Optimization/KKT_Conditions/
+        - name: "对偶理论"
+          link: /categories/Mathematical_Optimization/Duality_Theory/
+    - name: "控制<br>理论"
+      submenu:
+        - name: "线性系统"
+          link: /categories/Control_Theory/Linear_Systems/
+        - name: "最优控制"
+          link: /categories/Control_Theory/Optimal_Control/
+        - name: "自适应控制"
+          link: /categories/Control_Theory/Adaptive_Control/
+        - name: "Kalman滤波"
+          link: /categories/Control_Theory/Kalman_Filter/
+        - name: "鲁棒控制"
+          link: /categories/Control_Theory/Robust_Control/
+        - name: "MPC"
+          link: /categories/Control_Theory/MPC/
+    - name: "电力<br>系统"
+      submenu:
+        - name: "电路理论"
+          link: /categories/Power_Systems/Circuit_Theory/
+        - name: "电磁场"
+          link: /categories/Power_Systems/Electromagnetic_Fields/
+        - name: "电力系统分析"
+          link: /categories/Power_Systems/Power_System_Analysis/
+        - name: "电机拖动"
+          link: /categories/Power_Systems/Electric_Drives/
+    - name: "硬件<br>基础"
+      submenu:
+        - name: "数字电路"
+          link: /categories/Hardware_Fundamentals/Digital_Circuits/
+        - name: "模拟电路"
+          link: /categories/Hardware_Fundamentals/Analog_Circuits/
+    - name: "编程<br>基础"
+      submenu:
+        - name: "C++"
+          link: /categories/Programming_Fundamentals/cpp/
+        - name: "JavaScript"
+          link: /categories/Programming_Fundamentals/JavaScript/
+        - name: "Python"
+          link: /categories/Programming_Fundamentals/Python/
+        - name: "PyTorch"
+          link: /categories/Programming_Fundamentals/PyTorch/
+        - name: "TensorFlow"
+          link: /categories/Programming_Fundamentals/TensorFlow/
+    - name: "常用<br>工具"
+      submenu:
+        - name: "VS Code"
+          link: /categories/Software_Tools/VS_Code/
+        - name: "Git"
+          link: /categories/Software_Tools/Git/
+        - name: "LaTeX"
+          link: /categories/Software_Tools/LaTeX/
+        - name: "Hexo"
+          link: /categories/Software_Tools/Hexo_Fluid/
+        - name: "Node.js"
+          link: /categories/Software_Tools/Node_JS/
+
+index:
+  banner_img_height: 56
+  slogan:
+    enable: true
+    text: 从数学到控制与工程实践
+fun_features:
+  typing:
+    enable: false
+  progressbar:
+    enable: false
+static_prefix:
+  jquery: /vendor/
+  bootstrap: /vendor/
+custom_css:
+  - /css/math.css
+  - /css/notes.css
+post:
+  math:
+    enable: false
+  banner_img_height: 45
+links:
+  enable: false
