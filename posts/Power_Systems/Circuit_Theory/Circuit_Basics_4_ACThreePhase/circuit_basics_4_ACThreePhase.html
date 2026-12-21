@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三相电实验</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--soft:#f1f6fa;--ink:#172e47;--dim:#516781;--grid:#d2dfeb;--blue:#1c61b1;--teal:#007361;--amber:#b34a0a;--red:#b13151}
+@media(prefers-color-scheme:dark){:root{--paper:#172332;--soft:#203246;--ink:#edf5ff;--dim:#b8cce1;--grid:#415873;--blue:#85bdff;--teal:#5ddbbb;--amber:#ffaf75;--red:#ff88a5}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{border:1px solid var(--grid);border-radius:14px;padding:clamp(10px,2.4vw,18px);background:var(--paper)}
+header,.choices,label{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+h1,h2{font-size:16px;margin:0}h2{font-size:14px}
+button{color:var(--dim);border:1px solid var(--grid);background:var(--paper);border-radius:7px;cursor:pointer;font:inherit;padding:5px 10px}
+button:hover,button:focus-visible{border-color:var(--blue);color:var(--blue)}
+button[aria-pressed=true]{color:var(--paper);background:var(--blue);border-color:var(--blue)}
+.choices{justify-content:flex-start;margin:10px 0}
+label,output{font-size:13px;font-weight:600}
+output{color:var(--blue)}
+input{width:100%;margin:0 0 6px;display:block;height:25px;accent-color:var(--blue);cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:10px 0;background:var(--soft);border-radius:10px;text-align:center;margin:10px 0;font-size:13px}
+.stats div+div{border-left:1px solid var(--grid)}
+.stats b{display:block;font-size:clamp(14px,2.5vw,18px)}
+.hint{background:var(--soft);border-radius:9px;padding:10px 12px;font-size:13px;margin-top:8px}
+svg{display:block;width:100%;overflow:visible;fill:var(--dim);font:12px system-ui,sans-serif}
+@media(max-width:485px){
+ .stats{grid-template-columns:1fr;padding:6px 10px}
+ .stats div{display:flex;align-items:center;justify-content:space-between;gap:7px}
+ .stats div+div{border:0}
+ button{font-size:13px;padding:5px 8px}
+}
+.pair{display:grid;grid-template-columns:2fr 3fr;align-items:center;gap:14px}
+.pair svg{min-width:0}
+#plane{max-width:270px;margin:auto}
+#legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-size:13px;font-weight:600;margin:7px 0}
+#legend span:before{content:"";display:inline-block;vertical-align:middle;width:16px;margin-right:4px;border-top:3px solid}
+#legend span:last-child:before{border-top-style:dashed}
+@media(max-width:640px){.pair{grid-template-columns:1fr;gap:4px}#plane{max-width:200px}}
+</style></head>
+<body>
+<main>
+<header><h1 id="title"></h1><button id="reset">恢复初值</button></header>
+<div class="choices" id="buttons"></div>
+<div id="load" hidden>
+<label for="ratio">B 相电流比例<output id="percent"></output></label>
+<input type="range" id="ratio" min="0" max="100" value="100">
+</div>
+<label for="angle">时间游标 · 电角度<output id="time"></output></label>
+<input id="angle" type="range" min="0" max="360" value="0">
+<div id="legend"></div>
+<div id="plots">
+<svg id="plane" role="img" aria-label="三相电压箭头及从 B 到 A 的电压差" viewBox="-120 -120 240 240"></svg>
+<svg id="chart" role="img"></svg>
+</div>
+<div id="values" class="stats" aria-live="polite"></div>
+<div class="hint" id="note"></div>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const {sin,cos,PI,SQRT2,sqrt,atan2}=Math
+const power=location.search==='?power', rad=PI/180, phi=atan2(3,4)
+const colors=['var(--blue)','var(--amber)','var(--teal)','var(--red)']
+const fmt=(v,n=2)=>(Math.abs(v)<.5*10**(-n)?0:v).toFixed(n)
+let seq=1
+$('title').textContent=power?'星形负载 · 中性线接通':'三相电压 · 50 Hz'
+$('load').hidden=!power
+if(power)$('plane').style.display='none'
+else $('plots').className='pair'
+$('chart').setAttribute('aria-label',power?'各相与合计瞬时功率，单位瓦':'各相及 AB 瞬时电压，单位伏')
+$('legend').innerHTML=(power?['A 相','B 相','C 相','三相合计 / W']:['AN','BN','CN','AB / V']).map((s,i)=>'<span style="color:'+colors[i]+'">'+s+'</span>').join('')
+const presets=power?[['三相平衡',100],['B 相减半',50],['B 相断开',0],['6 ms',108,'time']]:
+  [['ABC',1],['ACB',-1],['0°',0,'time'],['60°',60,'time'],['120°',120,'time']]
+const buttons=presets.map(([name,v,action])=>{
+  const b=document.createElement('button')
+  b.textContent=name
+  b.onclick=()=>{
+    if(action)$('angle').value=v
+    else if(power)$('ratio').value=v
+    else seq=v
+    draw()
+  }
+  $('buttons').append(b)
+  return b
+})
+function line(x,y,u,v,c='var(--grid)',w=1){
+  return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'"/>'
+}
+function label(x,y,s,align='middle',color='var(--dim)'){
+  return '<text x="'+x+'" y="'+y+'" fill="'+color+'" text-anchor="'+align+'">'+s+'</text>'
+}
+function plane(angles){
+  let art='<circle r="86" stroke="var(--grid)" fill="none"/>'+line(-116,0,116,0)+line(0,-116,0,116)
+  const points=angles.map(a=>[86*cos(a),-86*sin(a)])
+  function arrow(x,y,u,v,i){
+    const len=Math.hypot(u-x,v-y)
+    return '<g transform="translate('+x+' '+y+') rotate('+atan2(v-y,u-x)/rad+')"><line x2="'+(len-7)+'" stroke="'+colors[i]+'" stroke-width="2.5" stroke-dasharray="'+(i===3?'6 4':'none')+'"/><path d="M'+len+' 0 l-10 -4 v8 Z" fill="'+colors[i]+'"/></g>'
+  }
+  points.forEach(([x,y],i)=>{art+=arrow(0,0,x,y,i)+label(1.2*x,1.2*y+4,'ABC'[i],'middle',colors[i])})
+  art+=arrow(...points[1],...points[0],3)
+  $('plane').innerHTML=art
+}
+function graph(fns,deg){
+  const el=$('chart'),w=Math.max(210,Math.round(el.getBoundingClientRect().width)),h=power?240:210
+  const lo=power?-1000:-600,hi=power?6000:600
+  const x=d=>45+(w-57)*d/360,y=v=>20+(h-49)*(hi-v)/(hi-lo)
+  let g=label(15,12,power?'W':'V')
+  for(const t of [0,5,10,15,20])g+=line(x(t*18),20,x(t*18),h-29)+label(x(t*18),h-9,t===20?'20 ms':t,t===20?'end':'middle')
+  for(const v of (power?[-1000,0,2000,4000,6000]:[-600,-300,0,300,600]))g+=line(45,y(v),w-12,y(v),v?'var(--grid)':'var(--dim)')+label(39,y(v)+4,v,'end')
+  g+=line(x(deg),20,x(deg),h-29,'var(--dim)')
+  fns.forEach((fn,i)=>{
+    const pts=Array.from({length:361},(_,d)=>fmt(x(d))+','+fmt(y(fn(d*rad)))).join(' ')
+    g+='<polyline points="'+pts+'" fill="none" stroke="'+colors[i]+'" stroke-width="2.2" stroke-dasharray="'+(i===3?'6 4':'none')+'"/><circle cx="'+x(deg)+'" cy="'+y(fn(deg*rad))+'" r="4" fill="'+colors[i]+'"/>'
+  })
+  el.setAttribute('viewBox','0 0 '+w+' '+h)
+  el.setAttribute('height',h)
+  el.innerHTML=g
+}
+function draw(){
+  const deg=+$('angle').value,t=deg*rad,k=+$('ratio').value/100
+  const shifts=[0,-seq*2*PI/3,seq*2*PI/3]
+  const fns=shifts.map((a,i)=>power?
+    x=>(i===1?k:1)*2200*(.8+cos(2*(x+a)-phi)):
+    x=>220*SQRT2*cos(x+a))
+  fns.push(power?x=>fns[0](x)+fns[1](x)+fns[2](x):x=>fns[0](x)-fns[1](x))
+  $('time').textContent=fmt(deg/18)+' ms · '+deg+'°'
+  $('percent').textContent=$('ratio').value+'%'
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(presets[i][1]===(presets[i][2]?deg:power?+$('ratio').value:seq))))
+  if(!power)plane(shifts.map(a=>a+t))
+  graph(fns,deg)
+  const unit=power?' W':' V'
+  $('values').innerHTML=fns.slice(0,3).map((fn,i)=>'<div style="color:'+colors[i]+'">'+'ABC'[i]+' 相瞬时'+(power?'功率':'电压')+'<b>'+fmt(fn(t))+unit+'</b></div>').join('')
+  $('note').innerHTML=power?
+    '<b>三相瞬时功率 '+fmt(fns[3](t))+' W</b>　平均功率 '+fmt(1760*(2+k))+' W<br>中性线电流有效值 '+fmt(10*(1-k))+' A　总功率波动幅值 '+fmt(2200*(1-k))+' W':
+    '<b>AB 瞬时电压 '+fmt(fns[3](t))+' V</b>　有效值 '+fmt(220*sqrt(3))+' V<br>红色虚线箭头从 B 指向 A。AB 比 AN '+(seq>0?'超前':'滞后')+' 30°。'
+}
+$('reset').onclick=()=>{seq=1;$('angle').value=0;$('ratio').value=100;draw()}
+document.addEventListener('input',draw)
+window.addEventListener('resize',draw)
+draw()
+if(window.frameElement && typeof ResizeObserver!=='undefined'){
+  const main=document.querySelector('main')
+  const fit=()=>{window.frameElement.style.height=Math.ceil(main.getBoundingClientRect().height+2)+'px'}
+  new ResizeObserver(fit).observe(main)
+  fit()
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+#navbar .dropdown-toggle {display:flex;align-items:center;justify-content:center;line-height:1.28;padding:.25rem clamp(.42rem,1vw,.92rem);color:#fff}
+#navbar .dropdown-toggle span {letter-spacing:.1em}
+#navbar .dropdown-menu {background:rgba(25,41,60,.96);min-width:9rem;padding:.45rem 0;border-radius:.6rem}
+#navbar .dropdown-item {display:block;white-space:nowrap;padding:.5rem 1.15rem}
+#navbar .dropdown:nth-child(11) .dropdown-menu {left:auto;right:0}
+#mobile-grid-menu .mobile-grid-cell {flex:0 0 100%;max-width:100%}
+#mobile-grid-menu .mobile-grid-item {flex-direction:row;justify-content:center;padding:.5rem;height:auto}
+#mobile-grid-menu .mobile-grid-item i.icon-link-fill {display:none}
+#mobile-grid-menu .mobile-grid-group-header {text-align:center;line-height:1.35}
+mjx-container[display="true"] {overflow-x:auto;overflow-y:hidden;padding:.45em 0}
+[id^="mjx-eqn"] {scroll-margin-top:6rem}
+#navbar .dropdown-item:hover,#navbar .dropdown-item:focus {background:#354f69;color:white}
+#mobile-grid-menu .mobile-grid-cell {animation-delay:0s!important}
+
+#navbar .navbar-nav {align-items:center}
+#navbar .nav-link {white-space:nowrap}
+#mobile-grid-menu .row > .mobile-grid-cell:nth-child(-n+4) {flex:0 0 25%;max-width:25%}
+@media (min-width:992px) and (max-width:1199px) {
+  #navbar .dropdown-toggle {padding-inline:.38rem}
+  #navbar .navbar-brand {margin-right:.5rem}
+}
+
+/* Keep tool logos visible at all card widths. */
+.index-img img[src$="/img/index/git.png"],
+.index-img img[src$="/img/index/hexo.png"],
+.index-img img[src$="/img/index/latex.png"],
+.index-img img[src$="/img/index/nodejs.png"],
+.index-img img[src$="/img/index/vscode.png"],
+.index-img img[src$="/img/index/word.png"] {
+  object-fit:contain;
+  background-color:#fff;
+}
+.index-img img[src$="/img/index/nodejs.png"],
+.index-img img[src$="/img/index/word.png"] {padding:1rem}
+
+.index-img img[src$="/img/index/circuit.svg"] {object-fit:contain;background:#f3f8fb}
+
+/* Fluid stretches Mermaid diagrams to the full article width by default. */
+.markdown-body pre .mermaid[data-compact] > svg {
+  display: block;
+  margin-inline: auto;
+  min-width: 0;
+  width: min(100%, 400px);
+  height: auto;
+  max-height: 460px;
+}

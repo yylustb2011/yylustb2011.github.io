@@ -1,0 +1,5 @@
+@echo off
+setlocal
+chcp 65001 >nul
+powershell.exe -NoProfile -STA -Command "$ErrorActionPreference='Stop';try{$word=[Runtime.InteropServices.Marshal]::GetActiveObject('Word.Application');$target=$null;foreach($item in $word.AddIns){if($item.Name -in @('MathPage.wll','MathType Commands 2016.dotm')){Write-Host $item.Path $item.Name '已加载 =' $item.Installed;if($item.Name -eq 'MathType Commands 2016.dotm' -and $item.Installed){$target=$item}}};if($null -eq $target){Write-Host '未找到已加载的 MathType Commands 2016.dotm。没有更改设置，请检查 Word 禁用项目。'}else{Write-Host '临时停用 MathType 模板会暂停公式菜单。重启 Word 后自动恢复。不会关闭文档或修改文件。';if((Read-Host '确认在当前会话停用模板并测试粘贴？输入 Y 确认，回车取消') -eq 'Y'){$target.Installed=$false;if($target.Installed){throw '模板仍在加载'};Write-Host '已临时停用模板，请在空白文档中复制文字并按 Ctrl+V 测试。'}}}catch{Write-Host '操作失败。请先关闭报错对话框，保持 Word 打开，切换到桌面再重试。' $_.Exception.Message}"
+pause

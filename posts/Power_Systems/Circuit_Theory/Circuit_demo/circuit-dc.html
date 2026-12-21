@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>负载端电压与功率平衡</title>
+<link rel="stylesheet" href="circuits.css">
+<style>
+#curve{height:225px}
+[hidden]{display:none!important}
+#note{font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<header><label for="u">负载端电压 U<sub>L</sub></label><output id="volts" for="u">200 V</output></header>
+<input type="range" min="0" max="220" step="1" value="200" id="u">
+<div class="scale"><span>0 V · 短路</span><span>110 V</span><span>220 V · 空载</span></div>
+<nav aria-label="典型工作点">
+<button value="20">20 V</button><button value="110">110 V</button><button value="200">200 V</button><button value="220">空载</button>
+</nav>
+<div id="diagram"></div>
+<svg id="curve" hidden viewBox="0 0 490 214" aria-label="电压功率曲线，圆点指示当前负载功率" role="img" font-size="15" fill="#153753">
+<path d="M47 28V176H462" fill="none" stroke="#607c91"/>
+<path d="M47 55H443M47 136H443M47 46H443" stroke="#9bb6c7" stroke-dasharray="4 4"/>
+<path d="M47 176 Q245 -66 443 176" stroke="#007972" stroke-width="3" fill="none"/>
+<g text-anchor="end"><text x="40" y="51">13</text><text x="40" y="141">4</text></g>
+<g text-anchor="middle"><text x="47" y="197">0</text><text x="83" y="197">20</text><text x="245" y="197">110</text><text x="407" y="197">200</text><text x="443" y="197">220</text></g>
+<text x="14" y="17">P<tspan dy="4" font-size="11">L</tspan><tspan dy="-4"> / kW</tspan></text><text x="482" y="165" text-anchor="end">U<tspan dy="4" font-size="11">L</tspan><tspan dy="-4"> / V</tspan></text>
+<text x="245" y="32" fill="#006f66" text-anchor="middle">峰值 12.1 kW</text>
+<path id="guides" fill="none" stroke="#b94414" stroke-dasharray="4 3" stroke-width="1.6"/>
+<circle id="other" r="5" fill="#fff" stroke="#b94414" stroke-width="2"/>
+<circle id="point" r="6" fill="#b94414" stroke="white" stroke-width="1.6"/>
+</svg>
+<p id="note" aria-live="polite"></p>
+</main>
+<script src="circuit-diagrams.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+const curve=location.search==='?curve';
+el('curve').toggleAttribute('hidden',!curve);
+function update(){
+  const u=Number(el('u').value), i=220-u, p=u*i;
+  el('volts').textContent=u+' V';
+  Circuit.dc(u,curve);
+  document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.value)===u)));
+  if(curve){
+    const x=47+1.8*u, x2=47+1.8*(220-u), y=176-p/100;
+    el('guides').setAttribute('d','M47 '+y+'H'+Math.max(x,x2)+' M'+x+' 176V'+y+' M'+x2+' 176V'+y);
+    for(const [id,pos] of [['point',x],['other',x2]]){
+      el(id).setAttribute('cx',pos);
+      el(id).setAttribute('cy',y);
+    }
+    el('note').textContent=u===110?'峰值 12.1 kW，两个电压解重合。':'实心点 '+u+' V 与空心点 '+(220-u)+' V 对应相同的负载功率 '+p+' W。';
+  } else {
+    el('note').textContent=u===220?'开路时，线路电流为零，两端电压相等。':u===0?'短路时，电源送出的功率全部消耗在线路上。':'功率平衡　'+220*i+' W = '+p+' W + '+i*i+' W';
+  }
+}
+el('u').addEventListener('input',update);
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{el('u').value=b.value;update()});
+update();
+</script>
+<script src="circuit-frame.js"></script>
+</body></html>

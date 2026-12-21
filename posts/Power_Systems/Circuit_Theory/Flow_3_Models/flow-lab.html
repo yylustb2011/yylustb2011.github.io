@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电路实验</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--paper:#f5f9fc;--ink:#203854;--grid:#b4c7d7;--blue:#2266bc;--red:#b84529;--green:#007865}
+@media(prefers-color-scheme:dark){:root{--ink:#deebfc;--paper:#172536;--grid:#55687c;--blue:#83bbff;--red:#ff987c;--green:#60dbbd}}
+body{margin:0;padding:12px 14px;background:var(--paper);color:var(--ink);font:14px/1.45 system-ui,sans-serif;border:1px solid var(--grid);border-radius:12px;font-variant-numeric:tabular-nums}
+label,nav{display:flex;align-items:center;justify-content:space-between;font-weight:600;gap:4px}
+output{color:var(--blue)}
+input{width:100%;margin:7px 0;accent-color:var(--blue);cursor:pointer}
+button{color:inherit;background:transparent;padding:4px 8px;cursor:pointer;min-height:30px;font:inherit;border:1px solid var(--grid);border-radius:6px;flex:auto}
+button:hover,button[aria-pressed=true]{color:var(--blue);border-color:currentColor}
+svg{display:block;width:100%;height:174px;margin:6px 0;overflow:visible}
+text{font-size:15px;fill:var(--ink)}
+#values{font-size:14px;line-height:1.55;text-align:center}
+@media(max-width:420px){body{padding:9px 7px;font-size:13px}button{padding:3px}svg{height:146px}#values{font-size:13px}}
+</style>
+<label for="slider"><span id="name"></span><output id="current" for="slider"></output></label>
+<input id="slider" type="range">
+<nav id="presets" aria-label="典型工况"></nav>
+<svg id="plot" role="img" viewBox="0 0 450 196" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="values" aria-live="polite"></div>
+<script>
+'use strict'
+// 使用相同的页面绘图，查询参数选择实验，切换图形无需外部脚本。
+const get=id=>document.getElementById(id)
+const slider=get('slider'), plot=get('plot')
+const modes={
+  rms:['电源电压峰值 Uₛₘ',' V',0,400,.01,311.13,[100,220,311.13,400]],
+  power:['相角差 φ','°',-90,90,.01,36.87,[-90,-54,0,36.87,54,90]],
+  dc:['负载有功功率 P_L',' kW',.1,13,.1,4,[4,7.6,12.1,13]],
+  abc:['旋转角 ωt','°',0,360,1,0,[0,60,82,120,240,360]]
+}
+const key=location.search.slice(1)
+const mode=Object.hasOwn(modes,key)?key:'rms'
+const [name,unit,min,max,step,start,presets]=modes[mode]
+document.title=name
+get('name').innerHTML=name.replace('P_L','P<sub>L</sub>').replace('Uₛₘ','U<sub>s,m</sub>')
+Object.assign(slider,{min,max,step,value:start})
+for(const x of presets){
+  const button=document.createElement('button')
+  button.textContent=x+unit
+  button.onclick=()=>{slider.value=x;draw()}
+  get('presets').append(button)
+}
+const {sin,cos,PI,sqrt}=Math, rad=PI/180
+const fmt=(x,n=2)=>(Math.abs(x)<.5*10**(-n)?0:x).toFixed(n)
+const blue='var(--blue)',red='var(--red)',green='var(--green)',grid='var(--grid)'
+let art
+function line(x,y,a,b,color=grid,dash='',width=1.3){
+  art+=`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}"/>`
+}
+function label(x,y,t,color='var(--ink)',anchor='middle'){
+  art+=`<text x="${x}" y="${y}" text-anchor="${anchor}" style="fill:${color}">${t}</text>`
+}
+function arrow(x,y,a,b,color){
+  line(x,y,a,b,color,'',2.4)
+  const t=Math.atan2(b-y,a-x)
+  for(const s of [-.42,.42])line(a,b,a-10*cos(t+s),b-10*sin(t+s),color,'',2.4)
+}
+function curve(fn,color,left=32,right=418){
+  const pts=Array.from({length:241},(_,i)=>(left+(right-left)*i/240)+','+fn(i/240))
+  art+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2.4" />`
+}
+function draw(){
+  const x=Number(slider.value),t=x*rad
+  get('current').textContent=x+unit
+  for(const [i,b] of [...get('presets').children].entries())b.setAttribute('aria-pressed',presets[i]===x)
+  art=''
+  let result
+  if(mode==='rms'){
+    label(32,16,'电压 uₛ(t) / V',blue,'start')
+    label(240,16,'平方 uₛ²(t) / V²',green,'start')
+    line(32,96,208,96);line(32,25,32,167)
+    line(240,166,416,166);line(240,25,240,166)
+    curve(a=>96-70*x/400*cos(2*PI*a),blue,32,208)
+    curve(a=>166-140*(x/400*cos(2*PI*a))**2,green,240,416)
+    const avg=166-70*(x/400)**2
+    line(240,avg,416,avg,red,'5 4',2)
+    for(const a of [32,240])for(let i=0;i<3;i++)label(a+88*i,188,i==2?'20 ms':i*10)
+    result=`平均电压 0 V　平方均值（虚线） ${fmt(x*x/2)} V²<br>有效值 Uₛ = √${fmt(x*x/2)} ≈ ${fmt(x/sqrt(2))} V`
+  }else if(mode==='power'){
+    const p=2200*cos(t),q=2200*sin(t)
+    label(24,16,'瞬时功率 p<tspan baseline-shift="sub" font-size="11">L</tspan>(t) / W',blue,'start')
+    label(365,16,'复功率',green)
+    line(24,122,260,122,grid,'',2);line(24,24,24,172)
+    curve(a=>122-47*(cos(t)+cos(4*PI*a-t)),blue,24,260)
+    line(24,122-47*cos(t),260,122-47*cos(t),red,'5 4',2)
+    label(13,127,0);line(22,75,27,75);label(29,70,"2200",grid,"start");label(24,189,'0');label(142,189,'10');label(260,189,'20 ms')
+    const a=312+76*cos(t),b=104-76*sin(t)
+    line(312,22,312,186);line(302,104,415,104)
+    line(312,104,a,104,red,'',3);line(a,104,a,b,blue,'',3)
+    arrow(312,104,a,b,green)
+    label(424,109,'P',red);label(294,34,'Q',blue)
+    result=`平均有功 P<sub>L</sub>（虚线） ${fmt(p)} W　无功 Q<sub>L</sub> ${fmt(q)} var<br>视在功率 S<sub>L</sub> 2200 VA　每周期净能量 ${fmt(.02*p)} J`
+  }else if(mode==='dc'){
+    const y=v=>166-10*v
+    label(32,17,'负载功率 / kW',blue,'start');label(418,17,'给定功率（虚线）',red,'end')
+    line(32,166,418,166);line(32,24,32,166)
+    for(const i of [0,5,10])label(15,y(i)+5,i)
+    for(const i of [0,55,110,165,220])label(32+386*i/220,188,i===220?'220 V':i)
+    curve(a=>y(48.4*a*(1-a)),blue)
+    line(32,y(x),418,y(x),red,'5 4',2)
+    const delta=12100-Math.round(1000*x)
+    result='功率要求超过 12.1 kW<br>在此电源和线路条件下无稳态解'
+    if(delta>=0){
+      const roots=delta?[110+sqrt(delta),110-sqrt(delta)]:[110]
+      result=roots.map((u,i)=>{
+        const h=32+386*u/220
+        line(h,y(x),h,166,green,'4 3')
+        art+=`<circle cx="${h}" cy="${y(x)}" r="5" fill="${green}"/>`
+        return `${delta?(i?'低压':'高压'):'重根'}　U<sub>L</sub> ${fmt(u)} V　Iℓ ${fmt(220-u)} A　线损 ${fmt((220-u)**2/1000)} kW`
+      }).join('<br>')
+    }
+  }else{
+    const angles=[t,t-2*PI/3,t+2*PI/3]
+    const pts=angles.map(a=>[117+68*cos(a),98-68*sin(a)])
+    line(20,98,214,98);line(117,11,117,185)
+    pts.forEach(([a,b],i)=>{
+      const color=[blue,green,red][i]
+      arrow(117,98,a,b,color)
+      label(117+84*cos(angles[i]),103-84*sin(angles[i]),'ABC'[i],color)
+    })
+    arrow(...pts[1],...pts[0],'var(--ink)')
+    label(236,28,'瞬时电压 / kV','var(--ink)','start')
+    const volts=angles.map(a=>cos(a))
+    volts.push(volts[0]-volts[1])
+    volts.forEach((v,i)=>{
+      const y=58+36*i,color=[blue,green,red,'var(--ink)'][i]
+      label(248,y+5,['AN','BN','CN','AB'][i],color)
+      line(321,y-14,321,y+14)
+      line(321,y,321+v*32,y,color,'',6)
+      label(445,y+5,fmt(v*12.66*sqrt(2/3),3),color,'end')
+    })
+    result=`线电压 12.66 kV　t = ${fmt(x/18)} ms　三相瞬时电压之和为 0<br>从 B 指向 A 的箭头为 AB，长度是相向量的 √3 倍`
+  }
+  plot.innerHTML=art
+  get('values').innerHTML=result
+  plot.setAttribute('aria-label',name+x+unit+' '+get('values').textContent)
+}
+slider.addEventListener('input',draw)
+draw()
+</script>
+</html>

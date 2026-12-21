@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>有效值实验</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--surface:#f2f6fa;--ink:#172e47;--muted:#50647d;--line:#d6e0e9;--blue:#165fb9;--teal:#007969;--amber:#ac4c12}
+@media(prefers-color-scheme:dark){:root{--paper:#172332;--surface:#1f3043;--ink:#edf4fd;--muted:#bbcbdf;--line:#3a5064;--blue:#84bcff;--teal:#63dec7;--amber:#ffaf75}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{border:1px solid var(--line);border-radius:14px;padding:clamp(10px,2.4vw,20px);background:var(--paper)}
+header,.line,label,.switch{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+h1{font-size:16px;margin:0}
+button{border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:7px;cursor:pointer;font:inherit;padding:5px 10px}
+button:hover,button:focus-visible{border-color:var(--blue);color:var(--blue)}
+button[aria-pressed=true]{color:var(--paper);background:var(--blue);border-color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.controls{margin:12px 0 6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px}
+label,output{font-size:13px;font-weight:600}
+label .quantity{white-space:nowrap}
+label .quantity sub{vertical-align:sub;font-size:.78em;line-height:0}
+output,.u{color:var(--blue)}
+input{width:100%;margin:1px 0;display:block;height:25px;accent-color:var(--blue);cursor:pointer}
+.switch{justify-content:flex-start;margin-top:12px}
+.sub{font-size:12px;color:var(--muted)}
+.values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:10px 0;background:var(--surface);border-radius:10px;text-align:center}
+.values div+div{border-left:1px solid var(--line)}
+strong{display:block;font-size:clamp(14px,2.6vw,18px)}
+svg{width:100%;min-width:0;display:block;overflow:visible}
+svg text{font:12px system-ui,sans-serif;fill:var(--muted)}
+svg .mean-label{fill:var(--amber);font-weight:600;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+.line{margin-top:12px;font-size:13px;font-weight:600}
+.p{color:var(--teal)}
+.avg{color:var(--amber)}
+.hint{background:var(--surface);color:var(--muted);border-radius:8px;padding:9px 10px;font-size:13px;margin-top:8px}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.plots figure{margin:0;min-width:0;display:flex;flex-direction:column}
+.plots figcaption{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-size:12px;margin:5px 0}
+.plots figcaption span{white-space:nowrap}
+.plots figcaption span::before{content:"";display:inline-block;width:20px;margin-right:5px;border-top:2px solid currentColor;vertical-align:middle}
+.plots figcaption .avg::before{border-top-style:dashed}
+.plots svg{margin-top:auto}
+.shape{padding:10px 0;border-top:1px solid var(--line)}
+.shape strong{display:inline;font-size:14px}
+.shape .line{margin:0}
+@media(max-width:480px){
+ .controls{grid-template-columns:1fr;gap:4px}
+ .values{grid-template-columns:1fr;padding:6px 10px}
+ .values div{display:flex;align-items:center;justify-content:space-between}
+ .values div+div{border:0}
+ .plots{gap:4px}
+ .shape .line{font-size:12px}
+ h1{font-size:15px}
+ button{font-size:13px;padding:5px 8px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="title"></h1><button id="reset" type="button">恢复初值</button></header>
+<section id="sine" hidden>
+  <div class="controls">
+    <div><label for="peak"><span class="quantity">峰值 <i>U<sub>L,m</sub></i></span><output id="peakVal" for="peak"></output></label>
+    <input type="range" id="peak" min="0" max="400" step="0.01" value="311.13"></div>
+    <div><label for="freq">频率 f <output id="freqVal" for="freq"></output></label>
+    <input type="range" id="freq" min="10" max="100" value="50"></div>
+    <div><label for="phase">初相角 φ₀ <output id="phaseVal" for="phase"></output></label>
+    <input type="range" id="phase" min="-180" max="180" step="5" value="0"></div>
+    <div><label for="time">时间游标 t <output id="timeVal" for="time"></output></label>
+    <input type="range" id="time" min="0" max="1000" value="0"></div>
+  </div>
+  <div class="switch">
+    <button id="lower">峰值 220 V</button>
+    <button data-t="0">0</button><button data-t="250">T / 4</button>
+    <button data-t="500">T / 2</button><button data-t="750">3T / 4</button>
+  </div>
+  <div class="line u"><span>瞬时电压 u<sub>L</sub>(t) / V</span><span id="uNow"></span></div>
+  <svg id="volts" role="img" aria-label="一个周期内的电压波形，圆点对应游标时刻"></svg>
+  <div class="line p"><span>电压平方 u<sub>L</sub>²(t) / V²</span><span id="uSq"></span></div>
+  <svg id="squared" role="img" aria-label="电压平方随时间的变化，虚线为均方值"></svg>
+  <div class="values" aria-live="polite">
+    <div><span class="sub">电压平均值</span><strong>0 V</strong></div>
+    <div><span class="sub">均方值 · 虚线</span><strong class="avg" id="mean"></strong></div>
+    <div><span class="sub">有效值 · 开平方</span><strong class="u" id="rms"></strong></div>
+  </div>
+  <div id="energy" class="hint"></div>
+</section>
+<section id="compare" hidden>
+  <div class="switch">
+    <button id="samePeak" aria-pressed="true">相同峰值</button>
+    <button id="sameRms" aria-pressed="false">相同有效值</button>
+  </div>
+  <div class="controls">
+    <div><label for="level"><span id="levelLabel">峰值</span><output id="levelVal" for="level"></output></label>
+    <input type="range" id="level" min="0" max="24" step="0.5" value="12"></div>
+    <div><label for="resistance"><span class="quantity">负载电阻 <i>R<sub>L</sub></i></span><output id="resVal" for="resistance"></output></label>
+    <input type="range" id="resistance" min="1" max="24" value="6"></div>
+  </div>
+  <div id="shapes"></div>
+  <div class="hint">横轴为时间（ms），同一列使用相同刻度。绿色面积表示一个周期内电阻产生的热量。双极性方波的瞬时功率恒定，因此橙色虚线与绿色实线重合。</div>
+</section>
+<noscript>启用 JavaScript 后可以调节波形。</noscript>
+</main>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const num = id => Number($(id).value)
+const show = (id, value) => { $(id).textContent = value }
+const fmt = (v, places=2) => (Math.abs(v)<0.5*10**(-places) ? 0 : v).toFixed(places)
+const compare = location.search === '?compare'
+const names = ['正弦波','双极性方波','对称三角波']
+const ratios = [Math.SQRT2,1,Math.sqrt(3)]
+const tau = 2*Math.PI
+let matchRms = false
+let exactPeak = true
+document.title = compare ? '不同波形的发热量' : '正弦波的均方根'
+show('title',document.title)
+$(compare?'compare':'sine').hidden = false
+
+// 横轴使用周期的比例，显示时换算成毫秒。双极性方波的跃变单独画成竖线。
+function chart(id, points, limit, positive, period, mean, cursor) {
+  const svg = $(id)
+  const W = Math.max(108,Math.round(svg.getBoundingClientRect().width || 500))
+  const H = compare ? 100 : 150
+  const x0 = compare ? (W<190?35:42) : (positive?62:42)
+  const x1 = W-12, top = 12, bottom = H-26
+  const x = t => x0+(x1-x0)*t
+  const y = v => bottom-(bottom-top)*(positive?v/limit:(1+v/limit)/2)
+  const color = positive ? 'var(--teal)' : 'var(--blue)'
+  const axis = (a,b,c,d,stroke='var(--line)',dash='none') =>
+    `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${stroke}" stroke-dasharray="${dash}"/>`
+  const label = (a,b,s,align='middle') => `<text x="${a}" y="${b}" text-anchor="${align}">${s}</text>`
+  let art = ''
+  const ticks = compare ? [0,.5,1] : [0,.25,.5,.75,1]
+  ticks.forEach(t=>{
+    art+=axis(x(t),top,x(t),bottom)
+    const timeLabel = Number(fmt(period*t,compare?0:1))
+    art+=label(x(t),H-7,t===1?timeLabel+(compare?'':' ms'):timeLabel,t===1?'end':'middle')
+  })
+  for(const v of positive?[0,limit]:[-limit,0,limit]){
+    art+=axis(x0,y(v),x1,y(v))
+    art+=label(x0-5,y(v)+4,v,'end')
+  }
+  const path = points.map(([t,v])=>fmt(x(t))+','+fmt(y(v))).join(' ')
+  if(positive)art+=`<polygon points="${x0},${bottom} ${path} ${x1},${bottom}" fill="${color}" opacity=".13"/>`
+  art+=`<polyline points="${path}" fill="none" stroke="${color}" stroke-width="2.15" stroke-linejoin="round"/>`
+  if(mean!=null)art+=`<line x1="${x0}" y1="${y(mean)}" x2="${x1}" y2="${y(mean)}" stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 4"/>`
+  if(id==='squared'){
+    const value=fmt(mean).replace(/\.00$/,'')+' V²'
+    const left=cursor[0]>.5
+    const caption=(x1-x0<260?'':'均方值 ')+value
+    art+=`<text class="mean-label" x="${left?x0+5:x1-5}" y="${y(mean)-7}" text-anchor="${left?'start':'end'}">${caption}</text>`
+    svg.setAttribute('aria-label','电压平方随时间的变化，虚线为均方值 '+value)
+  }
+  if(cursor){
+    const [t,v] = cursor
+    art+=axis(x(t),top,x(t),bottom,'var(--muted)','3 3')
+    art+=`<circle cx="${x(t)}" cy="${y(v)}" r="4.8" fill="${color}" stroke="var(--paper)" stroke-width="1.5"/>`
+  }
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`)
+  svg.setAttribute('height',H)
+  svg.innerHTML = art
+}
+function samples(fn){
+  return Array.from({length:241},(_,i)=>[i/240,fn(i/240)])
+}
+function renderSine(){
+  const peak = exactPeak ? 220*Math.SQRT2 : num('peak')
+  const period = 1000/num('freq'), phase = num('phase')*Math.PI/180
+  const t = num('time')/1000
+  const voltage = x => peak*Math.cos(tau*x+phase)
+  const u = voltage(t), mean = peak*peak/2
+  show('peakVal',fmt(peak)+' V')
+  show('freqVal',num('freq')+' Hz')
+  show('phaseVal',num('phase')+'°')
+  show('timeVal',fmt(t*period)+' ms')
+  $('time').setAttribute('aria-valuetext',$('timeVal').textContent)
+  show('uNow',fmt(u)+' V')
+  show('uSq',fmt(u*u)+' V²')
+  show('mean',fmt(mean)+' V²')
+  show('rms',fmt(Math.sqrt(mean))+' V')
+  show('energy',`100 Ω 电阻 · 平均功率 ${fmt(mean/100)} W · 每周期 ${fmt(mean/100*period/1000,3)} J`)
+  chart('volts',samples(voltage),400,false,period,null,[t,u])
+  chart('squared',samples(x=>voltage(x)**2),160000,true,period,mean,[t,u*u])
+}
+function renderCompare(){
+  const target = num('level'), R = num('resistance')
+  show('levelVal',fmt(target,1)+' V')
+  show('resVal',R+' Ω')
+  show('levelLabel',matchRms?'有效值':'峰值')
+  $('samePeak').setAttribute('aria-pressed',String(!matchRms))
+  $('sameRms').setAttribute('aria-pressed',String(matchRms))
+  const maxU = target * (matchRms ? Math.sqrt(3) : 1)
+  const uAxis = Math.max(1,Math.ceil(maxU))
+  const pAxis = Math.max(1,Math.ceil(maxU*maxU/R))
+  names.forEach((name,i)=>{
+    const peak = matchRms ? target*ratios[i] : target
+    const rms = peak/ratios[i], power = rms*rms/R
+    const wave = i===0 ? samples(t=>peak*Math.sin(tau*t)) :
+      i===1 ? [[0,peak],[.5,peak],[.5,-peak],[1,-peak]] :
+      samples(t=>peak*(1-4*Math.abs((t+.25)%1-.5)))
+    show('info'+i,`峰值 ${fmt(peak)} V　有效值 ${fmt(rms)} V`)
+    show('power'+i,`平均 ${fmt(power)} W`)
+    chart('v'+i,wave,uAxis,false,20)
+    chart('p'+i,wave.map(([t,v])=>[t,v*v/R]),pAxis,true,20,power)
+  })
+}
+function draw(){
+  if(compare)renderCompare()
+  else renderSine()
+}
+if(compare){
+  $('shapes').innerHTML=names.map((name,i)=>`
+    <div class="shape">
+      <div class="line"><strong>${name}</strong><span class="avg" id="power${i}"></span></div>
+      <div class="sub" id="info${i}"></div>
+      <div class="plots">
+        <figure>
+          <figcaption><span class="u">瞬时电压 u<sub>L</sub>(t) / V</span></figcaption>
+          <svg id="v${i}" role="img" aria-label="${name}瞬时电压"></svg>
+        </figure>
+        <figure>
+          <figcaption>
+            <span class="p">瞬时功率 p<sub>L</sub>(t) / W</span>
+            <span class="avg">平均功率 P<sub>L</sub><sup>avg</sup> / W</span>
+          </figcaption>
+          <svg id="p${i}" role="img" aria-label="${name}瞬时功率与平均值"></svg>
+        </figure>
+      </div>
+    </div>`).join('')
+  $('samePeak').onclick=()=>{matchRms=false;draw()}
+  $('sameRms').onclick=()=>{matchRms=true;draw()}
+}else{
+  $('peak').oninput=()=>{exactPeak=false}
+  $('lower').onclick=()=>{exactPeak=false;$('peak').value=220;draw()}
+  document.querySelectorAll('[data-t]').forEach(btn=>{
+    btn.onclick=()=>{$('time').value=btn.dataset.t;draw()}
+  })
+}
+$('reset').onclick=()=>{
+  document.querySelectorAll('input').forEach(el=>{el.value=el.defaultValue})
+  exactPeak=true
+  matchRms=false
+  draw()
+}
+document.addEventListener('input',draw)
+window.addEventListener('resize',draw)
+draw()
+if(window.frameElement && typeof ResizeObserver!=='undefined'){
+  const main=document.querySelector('main')
+  const fit=()=>{window.frameElement.style.height=Math.ceil(main.getBoundingClientRect().height+2)+'px'}
+  new ResizeObserver(fit).observe(main)
+  fit()
+}
+</script>
+</body>
+</html>
