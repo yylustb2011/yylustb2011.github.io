@@ -10,8 +10,8 @@ marked:
   prependRoot: false
 per_page: 10
 skip_render:
-  - "_posts/Power_Systems/Circuit_Theory/ciucuit_basics_1_AC.html"
-  - "_posts/Power_Systems/Circuit_Theory/curcuit_basics_2_ACPower.html"
+  # Publish diagrams and interactive examples beside their posts via scripts/local-assets.js.
+  - "_posts/Power_Systems/Circuit_Theory/*.{html,svg}"
   - "_posts/Power_Systems/Circuit_Theory/discuss_old/discuss_1.md"
   - "_posts/Power_Systems/Circuit_Theory/discuss_old/discuss_2.md"
   - "_posts/Power_Systems/Circuit_Theory/discuss_old/flow-lab.html"

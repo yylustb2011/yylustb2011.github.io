@@ -1,5 +1,7 @@
 // Keep bookmarks working after article changes.
 const routes = {
+  "posts/Power_Systems/Circuit_Theory/Circuit_Basics_2_vector/": "posts/Power_Systems/Circuit_Theory/Circuit_Basics_2_ACvector/",
+  "posts/Power_Systems/Circuit_Theory/Circuit_Basics_2_ACPower/": "posts/Power_Systems/Circuit_Theory/Circuit_Basics_3_ACPower/",
   "posts/Power_Systems/Circuit_Theory/Circuit_1_Divider/": "posts/Power_Systems/Circuit_Theory/Circuit_demo/",
   "posts/Power_Systems/Circuit_Theory/Circuit_1_Basics/": "posts/Power_Systems/Circuit_Theory/Circuit_demo/",
   "posts/Software_Tools/Hexo_Fluid/Hexo_4_Permalink/": "posts/Software_Tools/Hexo_Fluid/Hexo_3_Permalink/",

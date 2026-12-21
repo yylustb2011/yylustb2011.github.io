@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>交流信号的相量实验</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f8fc;--ink:#20364e;--grid:#bbcbd9;--a:#1764bc;--b:#b5590e;--c:#017968}
+@media(prefers-color-scheme:dark){:root{--bg:#192638;--ink:#e2edf9;--grid:#526782;--a:#82bcff;--b:#ffc078;--c:#54dac2}}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif;border-radius:14px;font-variant-numeric:tabular-nums}
+header,nav,#legend{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+strong{font-size:16px}
+button{background:transparent;color:inherit;border:1px solid var(--grid);border-radius:7px;padding:5px 9px;cursor:pointer}
+button:hover{color:var(--a);border-color:currentColor}
+label{display:grid;grid-template-columns:5em 1fr 5em;align-items:center;height:34px}
+input{width:100%;min-width:0;accent-color:var(--a);margin:0}
+output{text-align:right;font-weight:600}
+#plots{display:flex;align-items:center;justify-content:center;margin:8px auto}
+svg{display:block;width:100%;overflow:visible;font-size:12px;fill:var(--ink)}
+#plane{max-width:235px;flex:2;min-width:0}
+#wave{max-width:440px;flex:3;min-width:0}
+#legend{justify-content:center;gap:14px;font-weight:600;font-size:13px}
+#result{text-align:center;border-top:1px solid var(--grid);padding-top:8px;margin:10px 0;line-height:1.8}
+#result b{color:var(--c);font-size:16px}
+nav{justify-content:center}
+@media(max-width:540px){body{padding:10px}#plots{flex-direction:column;margin:3px auto}#plane{width:168px;flex:none}#wave{max-width:310px;flex:none}#legend{gap:8px}#result{margin:5px 0;font-size:13px}}
+</style>
+<header><strong id="heading"></strong><button id="reset">复位</button></header>
+<div id="controls"></div>
+<nav id="presets"></nav>
+<div id="plots">
+<svg id="plane" viewBox="-115 -115 230 230" role="img" aria-label="复平面相量图，向右为实轴，向上为虚轴"></svg>
+<svg id="wave" viewBox="0 0 380 184" role="img" aria-label="一个周期内的瞬时电压，横轴为毫秒，纵轴为伏特"></svg>
+</div>
+<div id="legend"></div>
+<div id="result" aria-live="polite"></div>
+<script>
+const get=id=>document.getElementById(id);
+const sum=location.search==='?sum';
+const A='var(--a)', B='var(--b)', C='var(--c)', G='var(--grid)';
+const {sin,cos,PI,hypot,atan2,abs}=Math;
+const degree=PI/180, root=Math.SQRT2;
+const fmt=x=>abs(x)<0.05?'0':String(+x.toFixed(1));
+get('heading').textContent=sum?'同频电压相加 · 50 Hz':'相量与实轴投影 · 50 Hz';
+const fields=sum?[['第二段',0,260,5,220,' V'],['相角差',-180,180,1,-90,'°']]:
+  [['有效值',0,260,5,220,' V'],['初相角',-180,180,1,30,'°'],['时间',0,20,0.1,0,' ms']];
+const inputs=fields.map(([name,min,max,step,value],i)=>{
+  const label=document.createElement('label');
+  label.innerHTML=name+'<input type="range" aria-label="'+name+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"><output></output>';
+  get('controls').append(label);
+  label.oninput=draw;
+  return label.querySelector('input');
+});
+get('reset').onclick=()=>{inputs.forEach((el,i)=>el.value=fields[i][4]);draw()};
+if(sum) for(const [name,angle] of [['同相',0],['滞后 90°',-90],['反相',180]]){
+  const button=document.createElement('button');
+  button.textContent=name;
+  button.onclick=()=>{inputs[1].value=angle;draw()};
+  get('presets').append(button);
+}
+get('legend').innerHTML=(sum?['第一段','第二段','合成电压']:['固定相量','旋转箭头','瞬时电压'])
+  .map((name,i)=>'<span style="color:'+ [A,B,C][i]+'">● '+name+'</span>').join('');
+function line(x,y,u,v,color=G,width=1,dash=''){
+  return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
+}
+function label(x,y,s){return '<text x="'+x+'" y="'+y+'" text-anchor="middle">'+s+'</text>'}
+function arrow(x,y,color,width=3){
+  const r=hypot(x,y);
+  if(r<0.01)return '';
+  const h=Math.min(10,r);
+  return '<g transform="rotate('+atan2(y,x)/degree+')">'+line(0,0,r-h/2,0,color,width)+
+    '<path fill="'+color+'" d="M '+r+' 0 l -'+h+' -5 v10 Z"/></g>';
+}
+function draw(){
+  const [u,angle,t=0]=inputs.map((el,i)=>{
+    el.nextElementSibling.textContent=el.value+fields[i][5];
+    return +el.value;
+  });
+  const p=angle*degree, q=p+PI*t/10, first=sum?220:0;
+  const x=u*cos(p), y=u*sin(p), total=hypot(first+x,y);
+  const k=94/(sum?480:260), X=k*u*cos(q), Y=-k*u*sin(q);
+  let plane=line(-105,0,105,0)+line(0,-105,0,105)+label(100,-7,'实')+label(12,-97,'虚');
+  if(sum){
+    plane+=line(k*first,0,k*first+X,Y,B,1.6,'5 4')+line(X,Y,k*first+X,Y,A,1.6,'5 4')
+      +arrow(k*first+X,Y,C,6)+arrow(k*first,0,A,4)+arrow(X,Y,B,2);
+  }else{
+    plane+='<circle r="'+k*u+'" fill="none" stroke="'+G+'"/>'+arrow(k*x,-k*y,A,5)
+      +arrow(X,Y,B)+line(X,Y,X,0,C,2,'4 3')+line(0,0,X,0,C,3);
+  }
+  get('plane').innerHTML=plane;
+  const limit=sum?700:400;
+  const height=v=>84-70*v/limit;
+  let wave=label(19,12,'V')+label(369,173,'ms');
+  for(const v of [-limit,0,limit])wave+=line(40,height(v),356,height(v))+label(19,height(v)+4,v);
+  for(let i=0;i<=4;i++)wave+=line(40+79*i,14,40+79*i,154)+label(40+79*i,173,i*5);
+  function curve(a,b,color,width){
+    let path='';
+    for(let i=0;i<=240;i++){
+      const w=PI*i/120;
+      path+=(i?'L':'M')+(40+316*i/240)+' '+height(root*(a*cos(w)-b*sin(w)));
+    }
+    return '<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="'+width+'"/>';
+  }
+  if(sum)wave+=curve(first,0,A,2)+curve(x,y,B,2);
+  wave+=curve(first+x,y,C,3);
+  if(!sum){
+    const tx=40+15.8*t;
+    wave+=line(tx,14,tx,154,B,1.5,'4 3')+'<circle cx="'+tx+'" cy="'+height(root*u*cos(q))+'" r="5" fill="'+C+'"/>';
+  }
+  get('wave').innerHTML=wave;
+  const coords=fmt(first+x)+(y< -0.05?' − j':' + j')+fmt(abs(y))+' V';
+  get('result').innerHTML=sum?
+    '合成相量  '+coords+'　'+(total<1e-8?'相角未定义':fmt(atan2(y,first+x)/degree)+'°')+
+    '<br><b>有效值 '+fmt(total)+' V　峰值 '+fmt(root*total)+' V</b>':
+    '固定相量  '+coords+'　有效值 '+u+' V<br><b>瞬时值 = √2 × ('+fmt(u*cos(q))+') ≈ '+fmt(root*u*cos(q))+' V</b>';
+}
+draw();
+</script>
+</html>

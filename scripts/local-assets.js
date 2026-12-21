@@ -7,7 +7,7 @@ hexo.extend.generator.register('post-local-images', ({ posts }) => {
   posts.each(post => {
     const files = new Set([...(post.local_images || []), ...(post.local_assets || [])]);
     for (const file of files) {
-      if (!/^[^/\\:]+\.(png|jpe?g|webp|gif|html|js|css|txt)$/i.test(file)) continue;
+      if (!/^[^/\\:]+\.(png|jpe?g|webp|gif|svg|html|js|css|txt)$/i.test(file)) continue;
       const source = path.join(hexo.source_dir, path.dirname(post.source), file);
       routes.push({
         path: path.posix.join(post.path.endsWith('/') ? post.path : path.posix.dirname(post.path), file),
@@ -30,12 +30,6 @@ hexo.extend.generator.register('navbar-assets', () => [
 hexo.extend.generator.register('word-paste-source', () => ({
   path: 'downloads/Word_Paste_Check.cmd.txt',
   data: () => fs.createReadStream(path.join(hexo.source_dir, '_posts/Software_Tools/Office/Word_Paste_Check.cmd'))
-}))
-
-// The cover lives beside the lesson. Keep its existing homepage URL.
-hexo.extend.generator.register('circuit-demo-cover', () => ({
-  path: 'img/index/circuit.svg',
-  data: () => fs.createReadStream(path.join(hexo.source_dir, '_posts/Power_Systems/Circuit_Theory/circuit_demo/circuit.svg'))
 }))
 
 // Share the existing local Mermaid bundle with opt-in Fluid posts.

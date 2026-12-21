@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 458" width="580" height="458" role="img" aria-labelledby="title desc">
+  <title id="title">纯电阻负载的电路与电压、电流波形</title>
+  <desc id="desc">220 V、50 Hz 正弦电源与纯电阻负载构成闭合回路。电流参考方向从负载的电压正端流入。电压和电流同相，归一化波形重合。</desc>
+  <style>
+    svg{--bg:#f6f9fd;--ink:#20384f;--dim:#4d6379;--grid:#ccdae7;--u:#145db4;--i:#b34b07;--box:#e7eff8}
+    @media(prefers-color-scheme:dark){svg{--bg:#192737;--ink:#e6eef9;--dim:#b5cadc;--grid:#40556b;--u:#82bbff;--i:#ffb377;--box:#24384e}}
+    text{font:17px system-ui,"Microsoft YaHei",sans-serif;fill:var(--ink)}
+    .math{font:italic 22px Georgia,serif}
+    .sub{font-size:14px;baseline-shift:sub}
+    .dim{font-size:16px;fill:var(--dim)}
+    .u{fill:var(--u)}.i{fill:var(--i)}
+    .wire{fill:none;stroke:var(--ink);stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+    .grid{stroke:var(--grid);stroke-width:1}
+  </style>
+  <rect width="580" height="458" rx="15" fill="var(--bg)"/>
+  <rect x="372" y="15" width="188" height="208" rx="10" fill="var(--box)"/>
+  <text x="466" y="40" text-anchor="middle">纯电阻负载</text>
+  <!-- 电流从负载上端流入。交流电源为有效值标注。 -->
+  <g class="wire">
+    <path d="M84 99 V56 H434 V93 M434 161 V198 H84 V155"/>
+    <circle cx="84" cy="127" r="28"/>
+    <path d="M66 127 C72 106 78 106 84 127 S96 148 102 127" style="stroke:var(--u)"/>
+    <path d="M434 93 l-13 6 26 11 -26 11 26 12 -26 11 26 11 -13 6"/>
+  </g>
+  <path d="M175 56 H244" stroke="var(--i)" stroke-width="3.5"/>
+  <path d="M251 56 l-16 -8 v16 Z" fill="var(--i)"/>
+  <text x="211" y="39" class="math i" text-anchor="middle">i<tspan class="sub">L</tspan>(t)</text>
+  <text x="129" y="120">220 V · 50 Hz</text>
+  <text x="129" y="146" class="dim">正弦交流电源</text>
+  <g fill="var(--ink)"><circle cx="341" cy="56" r="4.5"/><circle cx="341" cy="198" r="4.5"/></g>
+  <g text-anchor="middle">
+    <text x="341" y="85" class="math u">+</text>
+    <text x="341" y="133" class="math u">u<tspan class="sub">L</tspan>(t)</text>
+    <text x="341" y="187" class="math u">−</text>
+    <text x="500" y="124" class="math">R<tspan class="sub">L</tspan></text>
+    <text x="500" y="150" class="dim">100 Ω</text>
+    
+  </g>
+  <path d="M20 235 H560" class="grid"/>
+  <path d="M28 258 H62" stroke="var(--u)" stroke-width="4"/>
+  <text x="71" y="264" class="u">电压</text>
+  <path d="M130 258 H164" stroke="var(--i)" stroke-width="3" stroke-dasharray="8 5"/>
+  <text x="173" y="264" class="i">电流</text>
+  <text x="550" y="264" text-anchor="end">同相 · 相角差 0°</text>
+  <path d="M62 296 H542 M62 408 H542 M62 296 V408 M182 296 V408 M302 296 V408 M422 296 V408 M542 296 V408" class="grid"/>
+  <path d="M62 352 H542" stroke="var(--dim)" stroke-width="1.2"/>
+  <g text-anchor="end">
+    <text class="dim" x="49" y="302">+1</text>
+    <text class="dim" x="49" y="358">0</text>
+    <text class="dim" x="49" y="414">−1</text>
+  </g>
+  <g text-anchor="middle">
+    <text class="dim" x="62" y="437">0</text>
+    <text class="dim" x="182" y="437">5</text>
+    <text class="dim" x="302" y="437">10</text>
+    <text class="dim" x="422" y="437">15</text>
+    <text class="dim" x="533" y="437">20 ms</text>
+  </g>
+  <g fill="none">
+    <path stroke="var(--u)" stroke-width="5" d="M62 296
+      C72 296 82 297.46 92 300.26
+      C102 303.07 112 307.22 122 312.4
+      C132 317.59 142 323.8 152 330.57
+      C162 337.34 172 344.67 182 352
+      C192 359.33 202 366.66 212 373.43
+      C222 380.2 232 386.41 242 391.6
+      C252 396.78 262 400.93 272 403.74
+      C282 406.54 292 408 302 408
+      C312 408 322 406.54 332 403.74
+      C342 400.93 352 396.78 362 391.6
+      C372 386.41 382 380.2 392 373.43
+      C402 366.66 412 359.33 422 352
+      C432 344.67 442 337.34 452 330.57
+      C462 323.8 472 317.59 482 312.4
+      C492 307.22 502 303.07 512 300.26
+      C522 297.46 532 296 542 296"/>
+    <path stroke="var(--i)" stroke-width="3" stroke-dasharray="9 5" d="M62 296
+      C72 296 82 297.46 92 300.26
+      C102 303.07 112 307.22 122 312.4
+      C132 317.59 142 323.8 152 330.57
+      C162 337.34 172 344.67 182 352
+      C192 359.33 202 366.66 212 373.43
+      C222 380.2 232 386.41 242 391.6
+      C252 396.78 262 400.93 272 403.74
+      C282 406.54 292 408 302 408
+      C312 408 322 406.54 332 403.74
+      C342 400.93 352 396.78 362 391.6
+      C372 386.41 382 380.2 392 373.43
+      C402 366.66 412 359.33 422 352
+      C432 344.67 442 337.34 452 330.57
+      C462 323.8 472 317.59 482 312.4
+      C492 307.22 502 303.07 512 300.26
+      C522 297.46 532 296 542 296"/>
+  </g>
+  
+</svg>

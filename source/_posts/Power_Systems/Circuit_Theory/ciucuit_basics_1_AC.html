@@ -18,6 +18,8 @@ button[aria-pressed=true]{color:var(--paper);background:var(--blue);border-color
 button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 .controls{margin:12px 0 6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px}
 label,output{font-size:13px;font-weight:600}
+label .quantity{white-space:nowrap}
+label .quantity sub{vertical-align:sub;font-size:.78em;line-height:0}
 output,.u{color:var(--blue)}
 input{width:100%;margin:1px 0;display:block;height:25px;accent-color:var(--blue);cursor:pointer}
 .switch{justify-content:flex-start;margin-top:12px}
@@ -27,11 +29,18 @@ input{width:100%;margin:1px 0;display:block;height:25px;accent-color:var(--blue)
 strong{display:block;font-size:clamp(14px,2.6vw,18px)}
 svg{width:100%;min-width:0;display:block;overflow:visible}
 svg text{font:12px system-ui,sans-serif;fill:var(--muted)}
+svg .mean-label{fill:var(--amber);font-weight:600;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
 .line{margin-top:12px;font-size:13px;font-weight:600}
 .p{color:var(--teal)}
 .avg{color:var(--amber)}
 .hint{background:var(--surface);color:var(--muted);border-radius:8px;padding:9px 10px;font-size:13px;margin-top:8px}
 .plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.plots figure{margin:0;min-width:0;display:flex;flex-direction:column}
+.plots figcaption{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-size:12px;margin:5px 0}
+.plots figcaption span{white-space:nowrap}
+.plots figcaption span::before{content:"";display:inline-block;width:20px;margin-right:5px;border-top:2px solid currentColor;vertical-align:middle}
+.plots figcaption .avg::before{border-top-style:dashed}
+.plots svg{margin-top:auto}
 .shape{padding:10px 0;border-top:1px solid var(--line)}
 .shape strong{display:inline;font-size:14px}
 .shape .line{margin:0}
@@ -52,7 +61,7 @@ svg text{font:12px system-ui,sans-serif;fill:var(--muted)}
 <header><h1 id="title"></h1><button id="reset" type="button">恢复初值</button></header>
 <section id="sine" hidden>
   <div class="controls">
-    <div><label for="peak">峰值 U<sub>L,m</sub> <output id="peakVal" for="peak"></output></label>
+    <div><label for="peak"><span class="quantity">峰值 <i>U<sub>L,m</sub></i></span><output id="peakVal" for="peak"></output></label>
     <input type="range" id="peak" min="0" max="400" step="0.01" value="311.13"></div>
     <div><label for="freq">频率 f <output id="freqVal" for="freq"></output></label>
     <input type="range" id="freq" min="10" max="100" value="50"></div>
@@ -85,14 +94,11 @@ svg text{font:12px system-ui,sans-serif;fill:var(--muted)}
   <div class="controls">
     <div><label for="level"><span id="levelLabel">峰值</span><output id="levelVal" for="level"></output></label>
     <input type="range" id="level" min="0" max="24" step="0.5" value="12"></div>
-    <div><label for="resistance">负载电阻 R<sub>L</sub><output id="resVal" for="resistance"></output></label>
+    <div><label for="resistance"><span class="quantity">负载电阻 <i>R<sub>L</sub></i></span><output id="resVal" for="resistance"></output></label>
     <input type="range" id="resistance" min="1" max="24" value="6"></div>
   </div>
-  <div class="plots sub" style="text-align:center;margin-bottom:6px">
-    <span class="u">瞬时电压 / V</span><span class="p">瞬时功率 / W</span>
-  </div>
   <div id="shapes"></div>
-  <div class="hint">横轴为一个周期（20 ms）。同一列使用相同刻度。<span class="avg">虚线</span>表示平均功率，绿色面积表示一个周期内电阻产生的热量。</div>
+  <div class="hint">横轴为时间（ms），同一列使用相同刻度。绿色面积表示一个周期内电阻产生的热量。双极性方波的瞬时功率恒定，因此橙色虚线与绿色实线重合。</div>
 </section>
 <noscript>启用 JavaScript 后可以调节波形。</noscript>
 </main>
@@ -140,6 +146,13 @@ function chart(id, points, limit, positive, period, mean, cursor) {
   if(positive)art+=`<polygon points="${x0},${bottom} ${path} ${x1},${bottom}" fill="${color}" opacity=".13"/>`
   art+=`<polyline points="${path}" fill="none" stroke="${color}" stroke-width="2.15" stroke-linejoin="round"/>`
   if(mean!=null)art+=`<line x1="${x0}" y1="${y(mean)}" x2="${x1}" y2="${y(mean)}" stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 4"/>`
+  if(id==='squared'){
+    const value=fmt(mean).replace(/\.00$/,'')+' V²'
+    const left=cursor[0]>.5
+    const caption=(x1-x0<260?'':'均方值 ')+value
+    art+=`<text class="mean-label" x="${left?x0+5:x1-5}" y="${y(mean)-7}" text-anchor="${left?'start':'end'}">${caption}</text>`
+    svg.setAttribute('aria-label','电压平方随时间的变化，虚线为均方值 '+value)
+  }
   if(cursor){
     const [t,v] = cursor
     art+=axis(x(t),top,x(t),bottom,'var(--muted)','3 3')
@@ -203,8 +216,17 @@ if(compare){
       <div class="line"><strong>${name}</strong><span class="avg" id="power${i}"></span></div>
       <div class="sub" id="info${i}"></div>
       <div class="plots">
-        <svg id="v${i}" role="img" aria-label="${name}瞬时电压"></svg>
-        <svg id="p${i}" role="img" aria-label="${name}瞬时功率与平均值"></svg>
+        <figure>
+          <figcaption><span class="u">瞬时电压 u<sub>L</sub>(t) / V</span></figcaption>
+          <svg id="v${i}" role="img" aria-label="${name}瞬时电压"></svg>
+        </figure>
+        <figure>
+          <figcaption>
+            <span class="p">瞬时功率 p<sub>L</sub>(t) / W</span>
+            <span class="avg">平均功率 P<sub>L</sub><sup>avg</sup> / W</span>
+          </figcaption>
+          <svg id="p${i}" role="img" aria-label="${name}瞬时功率与平均值"></svg>
+        </figure>
       </div>
     </div>`).join('')
   $('samePeak').onclick=()=>{matchRms=false;draw()}

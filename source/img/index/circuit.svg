@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360" role="img" aria-label="正弦交流电源与负载电阻 R_L、电感 L、电容 C 串联的闭合回路">
+  <rect width="720" height="360" rx="18" fill="#f3f8fb"/>
+  <g fill="none" stroke="#163956" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M92 159V105H168M280 105H332M476 105H551M577 105H635V284H92V239"/>
+    <circle cx="92" cy="199" r="40" fill="#fff"/>
+    <path d="M67 199Q79.5 165 92 199T117 199" stroke="#2866ae" stroke-width="5"/>
+    <path d="M168 105l8-20 16 40 16-40 16 40 16-40 16 40 16-40 8 20" stroke="#b94d16"/>
+    <path d="M332 105a18 22 0 0 1 36 0 18 22 0 0 1 36 0 18 22 0 0 1 36 0 18 22 0 0 1 36 0" stroke="#007972"/>
+    <path d="M551 77V133M577 77V133" stroke="#2866ae" stroke-width="8"/>
+    <path d="M417 244H322" stroke="#007972" stroke-width="4"/>
+  </g>
+  <path d="M301 244l25-11v22z" fill="#007972"/>
+  <g text-anchor="middle" font-family="Georgia,serif" font-size="40" font-weight="bold" font-style="italic">
+    <text x="224" y="61" fill="#b94d16">R<tspan dy="8" font-size="24">L</tspan></text><text x="404" y="61" fill="#007972">L</text>
+    <text x="564" y="61" fill="#2866ae">C</text><text x="360" y="220" fill="#007972">i<tspan dy="8" font-size="24">L</tspan><tspan dy="-8">(t)</tspan></text>
+    <text x="196" y="210" fill="#163956" font-size="34">u<tspan dy="8" font-size="22">L</tspan><tspan dy="-8">(t)</tspan></text>
+  </g>
+</svg>

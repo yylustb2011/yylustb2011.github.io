@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>标幺值实验</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--soft:#f1f6fa;--ink:#172e47;--dim:#516781;--grid:#d2dfeb;--blue:#1c61b1;--teal:#007361;--amber:#b34a0a;--red:#b13151}
+@media(prefers-color-scheme:dark){:root{--paper:#172332;--soft:#203246;--ink:#edf5ff;--dim:#b8cce1;--grid:#415873;--blue:#85bdff;--teal:#5ddbbb;--amber:#ffaf75;--red:#ff88a5}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{border:1px solid var(--grid);border-radius:14px;padding:clamp(10px,2.4vw,18px);background:var(--paper)}
+header,.choices,label{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+h1,h2{font-size:16px;margin:0}h2{font-size:14px}
+button{color:var(--dim);border:1px solid var(--grid);background:var(--paper);border-radius:7px;cursor:pointer;font:inherit;padding:5px 10px}
+button:hover,button:focus-visible{border-color:var(--blue);color:var(--blue)}
+button[aria-pressed=true]{color:var(--paper);background:var(--blue);border-color:var(--blue)}
+.choices{justify-content:flex-start;margin:10px 0}
+label,output{font-size:13px;font-weight:600}
+output{color:var(--blue)}
+input{width:100%;margin:0 0 6px;display:block;height:25px;accent-color:var(--blue);cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:10px 0;background:var(--soft);border-radius:10px;text-align:center;margin:10px 0;font-size:13px}
+.stats div+div{border-left:1px solid var(--grid)}
+.stats b{display:block;font-size:clamp(14px,2.5vw,18px)}
+.hint{background:var(--soft);border-radius:9px;padding:10px 12px;font-size:13px;margin-top:8px}
+svg{display:block;width:100%;overflow:visible;fill:var(--dim);font:12px system-ui,sans-serif}
+@media(max-width:485px){
+ .stats{grid-template-columns:1fr;padding:6px 10px}
+ .stats div{display:flex;align-items:center;justify-content:space-between;gap:7px}
+ .stats div+div{border:0}
+ button{font-size:13px;padding:5px 8px}
+}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:0 16px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:8px 4px;border-bottom:1px solid var(--grid);text-align:right}
+td:first-child,th:first-child{text-align:left}
+td:last-child{color:var(--blue);font-weight:650}
+#plot{height:227px}
+small{color:var(--dim);font-size:12px}
+@media(max-width:430px){table{font-size:12px}td,th{padding:7px 2px}}
+</style></head>
+<body>
+<main>
+<header><h1 id="title"></h1><button id="reset">恢复初值</button></header>
+<section id="base" hidden>
+<div class="choices">
+<button id="previous">第 4 篇引例</button><button id="example">本篇引例</button>
+</div>
+<div class="controls">
+<div><label for="voltage">线电压基准<output id="v"></output></label>
+<input type="range" id="voltage" min="200" max="500" step="10" value="400"></div>
+<div><label for="capacity">容量基准<output id="s"></output></label>
+<input type="range" id="capacity" min="5" max="30" step="1" value="10"></div>
+</div>
+<small>切换引例只改变负载和端电压。两例均设每相线路电阻为 0.16 Ω。</small>
+<table aria-label="实际值、基准与标幺值比较">
+<thead><tr><th>物理量</th><th>实际值</th><th>基准值</th><th>标幺值</th></tr></thead>
+<tbody id="rows"></tbody></table>
+<div class="hint" id="check" aria-live="polite"></div>
+</section>
+<section id="line" hidden>
+<div class="choices">
+<button id="original">原负载</button><button id="unity">无功为零</button><button id="leading">无功反向</button>
+</div>
+<div class="controls">
+<div><label for="p">负载有功<output id="pv"></output></label><input type="range" id="p" min="0" max="12" step="0.5" value="8"></div>
+<div><label for="q">负载无功<output id="qv"></output></label><input type="range" id="q" min="-10" max="10" step="0.5" value="6"></div>
+</div>
+<div class="choices">容量基准<button id="ten">10 kVA</button><button id="twenty">20 kVA</button></div>
+<small>受端与基准线电压均为 400 V。每相线路阻抗为 0.16 + j0.32 Ω。</small>
+<div class="stats" id="results" aria-live="polite"></div>
+<h2>电压相量末端放大图 · p.u.</h2>
+<svg id="plot" role="img" aria-label="从受端电压到送端电压的压降相量"></svg>
+<div id="math" class="hint"></div>
+</section>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const mode=location.search==='?line'?'line':'base'
+const fmt=(x,n=2)=>(Math.abs(x)<.5*10**(-n)?0:x).toFixed(n)
+const complex=(a,b)=>fmt(a,4)+(b<0?' − j':' + j')+fmt(Math.abs(b),4)
+const active=(id,state)=>$(id).setAttribute('aria-pressed',String(state))
+const root=Math.sqrt(3)
+let previous=false, kVA=10
+$(mode).hidden=false
+$('title').textContent=mode==='base'?'实际值与基准值':'负载、压降与线损'
+function bases(v,s){
+  return {i:s*1000/(root*v),z:v*v/(1000*s)}
+}
+function drawBase(){
+  const v=+$('voltage').value,s=+$('capacity').value,b=bases(v,s)
+  const U=previous?220*root:400,S=previous?6.6:10,I=S*1000/(root*U)
+  const watts=3*I*I*.16
+  $('v').textContent=v+' V'
+  $('s').textContent=s+' kVA'
+  active('previous',previous)
+  active('example',!previous)
+  const rows=[
+    ['线电压',U,v,'V',2],['相电压',U/root,v/root,'V',2],
+    ['容量',S,s,'kVA',2],['有功',S*.8,s,'kW',2],['无功',S*.6,s,'kvar',2],
+    ['线电流',I,b.i,'A',4],['相线电阻',.16,b.z,'Ω',2],['三相线损',watts,s*1000,'W',0]
+  ]
+  $('rows').innerHTML=rows.map(([key,x,y,unit,n])=>'<tr><td>'+key+'</td><td>'+fmt(x,n)+' '+unit+'</td><td>'+fmt(y,n)+' '+unit+'</td><td>'+fmt(x/y,4)+'</td></tr>').join('')
+  $('check').innerHTML='电压 × 电流（标幺值）　'+fmt(U/v,4)+' × '+fmt(I/b.i,4)+' ≈ '+fmt(S/s,4)+
+    '<br>还原三相线损　'+fmt(watts/(1000*s),6)+' × '+s*1000+' ≈ <b>'+fmt(watts)+' W</b>'
+}
+function plot(dx,dy){
+  const svg=$('plot'), w=Math.max(210,Math.round(svg.getBoundingClientRect().width)), h=227
+  const scale=Math.min((w-58)/.076,166/.076)
+  const X=a=>w/2+(a-.005)*scale,Y=b=>108+(.012-b)*scale
+  const pt=(x,y)=>X(x)+','+Y(y)
+  const text=(a,b,t,color='var(--dim)',align='middle')=>'<text x="'+a+'" y="'+b+'" fill="'+color+'" text-anchor="'+align+'">'+t+'</text>'
+  let g=''
+  for(let i=-3;i<=4;i++){
+    const t=i/100,c=t?'var(--grid)':'var(--dim)'
+    g+='<path stroke="'+c+'" d="M'+pt(t,-.02)+' V'+Y(.045)+' M'+pt(-.03,t)+' H'+X(.04)+'"/>'
+    if(i%2===0)g+=text(X(t),Y(-.02)+16,fmt(1+t))
+    if(i>=-2 && i%2===0)g+=text(X(-.03)-5,Y(t)+4,fmt(t),'var(--dim)','end')
+  }
+  const ox=X(0),oy=Y(0),sx=X(dx),sy=Y(dy),len=Math.hypot(dx,dy)*scale
+  g+=text(9,13,'虚部','var(--dim)','start')+text(w-6,Y(-.02)+16,'实部','var(--dim)','end')
+  g+='<path d="M'+ox+' '+oy+' H'+sx+' V'+sy+'" stroke="var(--amber)" fill="none" stroke-dasharray="4 3"/>'
+  if(len>0){
+    g+='<g transform="translate('+ox+' '+oy+') rotate('+Math.atan2(-dy,dx)*180/Math.PI+')">'+
+      '<path d="M0 0 H'+len+'" stroke="var(--teal)" stroke-width="2.5"/>'+
+      (len>12?'<path d="M'+len+' 0 l-10 -4 v8 Z" fill="var(--teal)"/>':'')+'</g>'
+  }
+  g+='<circle cx="'+ox+'" cy="'+oy+'" r="4" fill="var(--blue)"/><circle cx="'+sx+'" cy="'+sy+'" r="4" stroke="var(--teal)" stroke-width="2" fill="none"/>'
+  g+=text(w/2,219,'蓝点为受端 · 绿圈为送端 · 箭头为压降')
+  svg.setAttribute('viewBox','0 0 '+w+' '+h)
+  svg.innerHTML=g
+}
+function drawLine(){
+  const p=+$('p').value,q=+$('q').value,b=bases(400,kVA)
+  $('pv').textContent=fmt(p,1)+' kW'
+  $('qv').textContent=fmt(q,1)+' kvar'
+  active('ten',kVA===10);active('twenty',kVA===20)
+  ;['original','unity','leading'].forEach((id,i)=>active(id,p===8 && q===[6,0,-6][i]))
+  const a=p/kVA,c=-q/kVA,r=.16/b.z,x=.32/b.z
+  const I=Math.hypot(a,c),dx=r*a-x*c,dy=x*a+r*c
+  const loss=I*I*r,watts=loss*kVA*1000,vars=I*I*x*kVA*1000
+  const values=[['线电流',fmt(I*b.i)+' A'],['送端线电压',fmt(400*Math.hypot(1+dx,dy))+' V'],['三相线损',fmt(watts)+' W']]
+  $('results').innerHTML=values.map(([label,v])=>'<div>'+label+'<b>'+v+'</b></div>').join('')
+  plot(dx,dy)
+  $('math').innerHTML='<b>按 '+kVA+' kVA 基准计算（p.u.）</b><br>线路电流　'+complex(a,c)+'<br>每相阻抗　'+complex(r,x)+
+    '<br>送端电压　'+complex(1+dx,dy)+'<br>线损　'+fmt(loss,6)+' × '+kVA*1000+' ≈ '+fmt(watts)+' W'+
+    '<br>送端供出　'+fmt(p*1000+watts)+' W，'+fmt(q*1000+vars)+' var'
+}
+const draw=mode==='base'?drawBase:drawLine
+$('previous').onclick=()=>{previous=true;draw()}
+$('example').onclick=()=>{previous=false;draw()}
+$('ten').onclick=()=>{kVA=10;draw()}
+$('twenty').onclick=()=>{kVA=20;draw()}
+for(const [id,v] of [['original',6],['unity',0],['leading',-6]]){
+  $(id).onclick=()=>{$('p').value=8;$('q').value=v;draw()}
+}
+$('reset').onclick=()=>{
+  document.querySelectorAll('input').forEach(el=>{el.value=el.defaultValue})
+  previous=false;kVA=10;draw()
+}
+document.addEventListener('input',draw)
+window.addEventListener('resize',draw)
+draw()
+if(window.frameElement && typeof ResizeObserver!=='undefined'){
+  const main=document.querySelector('main')
+  const fit=()=>{window.frameElement.style.height=Math.ceil(main.getBoundingClientRect().height+2)+'px'}
+  new ResizeObserver(fit).observe(main)
+  fit()
+}
+</script>
+</body>
+</html>
