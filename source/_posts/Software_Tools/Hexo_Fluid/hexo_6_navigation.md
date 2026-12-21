@@ -56,10 +56,10 @@ navbar:
 ## 检查菜单数量
 
 $$
-N=3+6+6+4+2+5+5=31\tag{1}\label{eq:hexo-6-navigation}
+N=3+6+6+4+2+5+6=32\tag{1}\label{eq:hexo-6-navigation}
 $$
 
-由式 $\eqref{eq:hexo-6-navigation}$ 可知，七个菜单共应列出 31 个子类。桌面和手机各渲染一套菜单，核对时只统计其中一套。
+由式 $\eqref{eq:hexo-6-navigation}$ 可知，七个菜单共应列出 32 个子类。桌面和手机各渲染一套菜单，核对时只统计其中一套。
 
 ---
 

@@ -9,6 +9,11 @@ future: true
 marked:
   prependRoot: false
 per_page: 10
+skip_render:
+  - "_posts/Power_Systems/Circuit_Theory/discuss_old/discuss_1.md"
+  - "_posts/Power_Systems/Circuit_Theory/discuss_old/discuss_2.md"
+  - "_posts/Power_Systems/Circuit_Theory/discuss_old/flow-lab.html"
+  - "_posts/Power_Systems/Circuit_Theory/circuit_demo/*.{html,js,css,txt,svg}"
 category_map:
   数学基础: Mathematical_Foundations
   "微积分": Calculus
@@ -48,6 +53,7 @@ category_map:
   "LaTeX": LaTeX
   "Hexo": Hexo_Fluid
   "Node.js": Node_JS
+  "Office": Office
 
 url: https://yylustb2011.github.io
 root: /

@@ -85,6 +85,8 @@ navbar:
           link: /categories/Software_Tools/Hexo_Fluid/
         - name: "Node.js"
           link: /categories/Software_Tools/Node_JS/
+        - name: "Office"
+          link: /categories/Software_Tools/Office/
 
 index:
   banner_img_height: 56

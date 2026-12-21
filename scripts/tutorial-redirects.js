@@ -1,5 +1,7 @@
-// Keep bookmarks working after renumbering the Hexo series.
+// Keep bookmarks working after article changes.
 const routes = {
+  "posts/Power_Systems/Circuit_Theory/Circuit_1_Divider/": "posts/Power_Systems/Circuit_Theory/Circuit_demo/",
+  "posts/Power_Systems/Circuit_Theory/Circuit_1_Basics/": "posts/Power_Systems/Circuit_Theory/Circuit_demo/",
   "posts/Software_Tools/Hexo_Fluid/Hexo_4_Permalink/": "posts/Software_Tools/Hexo_Fluid/Hexo_3_Permalink/",
   "posts/Software_Tools/Hexo_Fluid/Hexo_5_Math/": "posts/Software_Tools/Hexo_Fluid/Hexo_7_Math/",
   "posts/Software_Tools/Hexo_Fluid/Hexo_2_Github/": "posts/Software_Tools/Hexo_Fluid/Hexo_9_Github/",

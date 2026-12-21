@@ -1,12 +1,13 @@
 const fs = require('fs');
 const path = require('path');
 
-// Publish explicitly listed sibling images beside the generated article.
+// Publish explicitly listed sibling images and interactive examples beside the generated article.
 hexo.extend.generator.register('post-local-images', ({ posts }) => {
   const routes = [];
   posts.each(post => {
-    for (const file of post.local_images || []) {
-      if (!/^[^/\\:]+\.(png|jpe?g|webp|gif)$/i.test(file)) continue;
+    const files = new Set([...(post.local_images || []), ...(post.local_assets || [])]);
+    for (const file of files) {
+      if (!/^[^/\\:]+\.(png|jpe?g|webp|gif|html|js|css|txt)$/i.test(file)) continue;
       const source = path.join(hexo.source_dir, path.dirname(post.source), file);
       routes.push({
         path: path.posix.join(post.path.endsWith('/') ? post.path : path.posix.dirname(post.path), file),
@@ -24,3 +25,15 @@ hexo.extend.generator.register('navbar-assets', () => [
   path: 'vendor/' + file,
   data: () => fs.createReadStream(require.resolve(source))
 })));
+
+// Offer the Office article's companion script as inspectable plain text.
+hexo.extend.generator.register('word-paste-source', () => ({
+  path: 'downloads/Word_Paste_Check.cmd.txt',
+  data: () => fs.createReadStream(path.join(hexo.source_dir, '_posts/Software_Tools/Office/Word_Paste_Check.cmd'))
+}))
+
+// The cover lives beside the lesson. Keep its existing homepage URL.
+hexo.extend.generator.register('circuit-demo-cover', () => ({
+  path: 'img/index/circuit.svg',
+  data: () => fs.createReadStream(path.join(hexo.source_dir, '_posts/Power_Systems/Circuit_Theory/circuit_demo/circuit.svg'))
+}))

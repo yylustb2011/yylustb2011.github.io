@@ -1,0 +1,30 @@
+*{box-sizing:border-box}
+:root{color-scheme:light;--green:#006f66;--red:#b94414;--line:#c8d9e4}
+body{margin:0;background:#f3f8fb;color:#153753;font:15px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:760px;margin:auto;padding:14px 18px}
+header,.scale,nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+header{font-weight:600;font-size:16px}
+output{color:var(--red);font-size:19px}
+input{display:block;width:100%;margin:4px 0 0;accent-color:var(--green);height:24px;cursor:pointer}
+.scale{font-size:12px;color:#516c80}
+nav{justify-content:center;flex-wrap:wrap;margin:9px auto}
+button{color:#134766;background:white;border-radius:20px;border:1px solid #b5cddc;cursor:pointer;padding:5px 13px;font:inherit;font-size:13px}
+button:hover,button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+svg{display:block;width:100%;margin:auto;font-family:inherit}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-top:1px solid var(--line);padding-top:9px;margin-top:8px;font-size:13px;gap:8px 0}
+.stats b{display:block;font-size:clamp(15px,3vw,19px);color:var(--green)}
+p{font-size:14px;text-align:center;margin:10px 0 0}
+@media(max-width:480px){main{padding:10px}button{padding:5px 8px}header{font-size:14px}.stats{font-size:12px}output{font-size:17px}}
+#diagram{overflow-x:auto;background:white;border-radius:12px;margin:12px 0;box-shadow:inset 0 0 0 1px #dae6ec}
+.schematic{min-width:465px;max-width:680px;font:600 19px "Segoe UI","Microsoft YaHei",sans-serif;fill:#173956}
+.schematic .wire,.schematic .ohm,.schematic .react{stroke:#173956;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.schematic .ohm{stroke:#b94a16}
+.schematic .react{stroke:#00766c}
+.schematic .blue{fill:#22518c}
+.schematic .hot{fill:#ab4012}
+.schematic .green{fill:#006b62}
+.schematic .caption{fill:#50697e;font-size:16px;font-weight:400}
+.over{text-decoration:overline}
+@media(max-width:485px){#diagram:before{display:block;content:"左右滑动查看完整电路";text-align:center;font-size:12px;color:#516c80;padding-top:5px}}
+
+.schematic .compact{font-size:16px}

@@ -49,10 +49,10 @@ npx hexo s
 ## 检查恢复后的分类页
 
 $$
-N_{\rm missing}=N_{\rm expected}-N_{\rm found}=31-31=0\tag{1}\label{eq:hexo-10-multi}
+N_{\rm missing}=N_{\rm expected}-N_{\rm found}=32-32=0\tag{1}\label{eq:hexo-10-multi}
 $$
 
-由式 $\eqref{eq:hexo-10-multi}$ 可知，按 31 个预期子类逐个检查，若全部存在，则没有缺页。还应抽查 VS Code 的配图和正文中的公式跳转。
+由式 $\eqref{eq:hexo-10-multi}$ 可知，按 32 个预期子类逐个检查，若全部存在，则没有缺页。还应抽查 VS Code 的配图和正文中的公式跳转。
 
 ---
 
