@@ -61,5 +61,5 @@ url: https://yylustb2011.github.io
 root: /
 deploy:
   type: git
-  repo: https://github.com/yylustb2011/yylustb2011.github.io.git
+  repo: git@github.com:yylustb2011/yylustb2011.github.io.git
   branch: gh-pages
