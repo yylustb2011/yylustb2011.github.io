@@ -37,3 +37,11 @@ hexo.extend.generator.register('circuit-demo-cover', () => ({
   path: 'img/index/circuit.svg',
   data: () => fs.createReadStream(path.join(hexo.source_dir, '_posts/Power_Systems/Circuit_Theory/circuit_demo/circuit.svg'))
 }))
+
+// Share the existing local Mermaid bundle with opt-in Fluid posts.
+hexo.extend.generator.register('mermaid-assets', () =>
+  ['mermaid.min.js', 'mermaid-LICENSE.txt'].map(file => ({
+    path: 'vendor/mermaid/' + file,
+    data: () => fs.createReadStream(path.join(hexo.source_dir, '_posts/Power_Systems/Circuit_Theory/circuit_demo', file))
+  }))
+)

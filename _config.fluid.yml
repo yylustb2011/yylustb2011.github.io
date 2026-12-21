@@ -99,12 +99,21 @@ fun_features:
   progressbar:
     enable: false
 static_prefix:
+  mermaid: /vendor/mermaid/
   jquery: /vendor/
   bootstrap: /vendor/
 custom_css:
   - /css/math.css
   - /css/notes.css
 post:
+  mermaid:
+    enable: true
+    specific: true
+    options:
+      flowchart:
+        htmlLabels: true
+        rankSpacing: 30
+        nodeSpacing: 22
   math:
     enable: false
   banner_img_height: 45

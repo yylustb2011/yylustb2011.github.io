@@ -34,3 +34,13 @@ mjx-container[display="true"] {overflow-x:auto;overflow-y:hidden;padding:.45em 0
 .index-img img[src$="/img/index/word.png"] {padding:1rem}
 
 .index-img img[src$="/img/index/circuit.svg"] {object-fit:contain;background:#f3f8fb}
+
+/* Fluid stretches Mermaid diagrams to the full article width by default. */
+.markdown-body pre .mermaid[data-compact] > svg {
+  display: block;
+  margin-inline: auto;
+  min-width: 0;
+  width: min(100%, 400px);
+  height: auto;
+  max-height: 460px;
+}

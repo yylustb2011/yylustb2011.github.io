@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>复功率实验</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--soft:#f1f6fa;--ink:#172e47;--dim:#516781;--grid:#d2dfeb;--blue:#1c61b1;--teal:#007361;--amber:#b34a0a;--red:#b13151}
+@media(prefers-color-scheme:dark){:root{--paper:#172332;--soft:#203246;--ink:#edf5ff;--dim:#b8cce1;--grid:#415873;--blue:#85bdff;--teal:#5ddbbb;--amber:#ffaf75;--red:#ff88a5}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{border:1px solid var(--grid);border-radius:14px;padding:clamp(10px,2.4vw,18px);background:var(--paper)}
+header,.line,label,.choices{display:flex;align-items:center;justify-content:space-between;gap:5px 10px;flex-wrap:wrap}
+h1,h2{font-size:16px;line-height:1.4;margin:0}h2{font-size:14px}
+button{color:var(--dim);border:1px solid var(--grid);background:var(--paper);border-radius:7px;cursor:pointer;font:inherit;padding:5px 10px}
+button:hover,button:focus-visible{border-color:var(--blue);color:var(--blue)}
+button[aria-pressed=true]{color:var(--paper);background:var(--blue);border-color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.controls{margin:12px 0 4px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:5px 20px}
+label,output{font-size:13px;font-weight:600}
+output,.blue{color:var(--blue)}
+input{width:100%;margin:1px 0;display:block;height:25px;accent-color:var(--blue);cursor:pointer}
+input:disabled{opacity:.42}
+.choices{justify-content:flex-start;gap:6px;margin:9px 0}
+.dim,small{font-size:13px;color:var(--dim)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:10px 0;background:var(--soft);border-radius:10px;text-align:center;margin:10px 0}
+.stats div+div{border-left:1px solid var(--grid)}
+.stats b{display:block;font-size:clamp(14px,2.5vw,18px);font-weight:650}
+svg{display:block;width:100%;overflow:visible}
+svg text{font:12px system-ui,"Microsoft YaHei",sans-serif}
+.line{margin-top:12px;font-size:13px;font-weight:600}
+.teal{color:var(--teal)}.amber{color:var(--amber)}.red{color:var(--red)}
+.hint{background:var(--soft);border-radius:9px;padding:10px 12px;font-size:13px;margin-top:8px;overflow-wrap:anywhere}
+.eq{text-align:center;padding:5px;font-weight:600}
+#triangle{max-width:430px;margin:auto}
+#schematic{max-width:520px;margin:5px auto}
+#schematic text{font-size:15px}
+#schematic .parameter{font-size:14px}
+.rack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px}
+#meter{position:relative;height:12px;border-radius:4px;background:var(--grid);margin:12px 0 8px}
+#meter:after{content:'';position:absolute;left:62.5%;top:-4px;height:20px;border-left:2px dashed var(--ink)}
+#fill{height:100%;border-radius:4px 0 0 4px}
+#balance{line-height:1.9}
+#balance b{display:inline-block}
+@media(max-width:550px){
+ .rack{grid-template-columns:1fr;gap:4px}
+ #triangle{max-width:310px}
+ .stats{grid-template-columns:1fr;padding:6px 10px}
+ .stats div{display:flex;align-items:center;justify-content:space-between;gap:7px}
+ .stats div+div{border:0}
+ h1{font-size:15px}button{font-size:13px;padding:5px 8px}
+ .line,.hint{font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="title"></h1><button id="reset" type="button">恢复初值</button></header>
+<section id="wave" hidden>
+  <div class="dim">负载端 220 V · 10 A · 50 Hz　电压初相角为零</div>
+  <div class="controls">
+    <div><label for="phase">相角差 φ <output id="phi" for="phase"></output></label>
+      <input id="phase" type="range" min="-90" max="90" value="36.87" step="0.01"></div>
+    <div><label for="time">时间游标 t <output id="ms" for="time"></output></label>
+      <input id="time" type="range" min="0" max="20" value="6" step="0.01"></div>
+  </div>
+  <div class="choices" aria-label="相角差预设">
+    <button data-phi="0">同相</button><button data-phi="36.87">滞后 36.87°</button><button data-phi="-36.87">超前 36.87°</button><button data-phi="90">滞后 90°</button><button data-phi="-90">超前 90°</button>
+  </div>
+  <div class="stats" aria-live="polite">
+    <div><small>有功 P<sub>L</sub></small><b class="teal" id="P"></b></div>
+    <div><small>无功 Q<sub>L</sub></small><b class="amber" id="Q"></b></div>
+    <div><small>视在功率 S<sub>L</sub></small><b>2200 VA</b></div>
+  </div>
+  <div class="line"><span class="blue">电压 u<sub>L</sub>　<span id="u"></span></span><span class="amber">电流 i<sub>L</sub>　<span id="i"></span></span></div>
+  <small>两条波形各自除以峰值，共用时间轴。</small>
+  <svg id="signals" role="img" aria-label="归一化的电压和电流波形"></svg>
+  <div class="line"><span>瞬时功率 p<sub>L</sub>　<span id="instant"></span></span><span class="dim">虚线为平均值 P<sub>L</sub></span></div>
+  <svg id="watts" role="img" aria-label="瞬时功率与平均值，负值区域表示能量回送"></svg>
+  <div class="line"><span class="teal">P<sub>L</sub>(1 + cos 2ωt)　<span id="inphase"></span></span><span class="amber">Q<sub>L</sub> sin 2ωt　<span id="quadrature"></span></span></div>
+  <div class="hint" id="transfer"></div>
+</section>
+<section id="capacity" hidden>
+  <div class="dim">原负载 1760 W、1320 var · 端电压 220 V · 线路电阻 1 Ω</div>
+  <div class="controls">
+    <div><label for="comp">并联补偿量 q <output id="q" for="comp"></output></label>
+    <input id="comp" type="range" min="0" max="3300" value="0" step="10"></div>
+  </div>
+  <div class="choices"><button data-q="0">不补偿</button><button data-q="1320">完全补偿</button><button data-q="2640">过补偿</button><button data-q="3300">超过 10 A</button></div>
+  <div class="rack">
+    <svg id="triangle" viewBox="0 0 322 288" role="img" aria-label="线路末端功率三角形"></svg>
+    <div>
+      <div class="teal">有功 P<sub>L</sub>　<b>1760 W</b></div>
+      <div class="amber">净无功 Q<sub>net</sub>　<b id="qnet"></b></div>
+      <div class="blue">视在功率 S<sub>net</sub>　<b id="snet"></b></div>
+      <div class="line"><b id="amps"></b><span id="rating"></span></div>
+      <div id="meter" role="meter" aria-label="线路电流有效值，单位安培" aria-valuemin="0" aria-valuemax="16"><div id="fill"></div></div>
+      <small>虚线表示本例电流上限 10 A</small>
+      <div class="line"><span>功率因数</span><b id="pf"></b></div>
+      <div class="line"><span>线路损耗</span><b id="loss"></b></div>
+    </div>
+  </div>
+  <div class="hint" id="net"></div>
+</section>
+<section id="circuit" hidden>
+  <div class="dim">串联负载 · 端电压 220 V · 电阻 17.6 Ω</div>
+  <div class="choices"><button data-type="RL">RL</button><button data-type="RC">RC</button><button data-type="RLC">RLC</button></div>
+  <svg id="schematic" viewBox="0 0 414 195" role="img" aria-label="正弦电源与串联负载的闭合回路"></svg>
+  <div class="controls">
+    <div><label for="freq">频率 f <output id="hz" for="freq"></output></label>
+    <input id="freq" type="range" min="25" max="100" step="1" value="50"></div>
+    <div><label for="ind">电感 L <output id="indVal" for="ind"></output></label>
+    <input id="ind" type="range" min="0.5" max="2" step="0.05" value="1"></div>
+    <div><label for="cap">电容 C <output id="capVal" for="cap"></output></label>
+    <input id="cap" type="range" min="0.5" max="2" step="0.05" value="1"></div>
+  </div>
+  <div id="impedance" class="eq"></div>
+  <div class="stats" aria-live="polite">
+    <div><small>电流 I<sub>L</sub></small><b id="I" class="blue"></b></div>
+    <div><small>有功 P<sub>L</sub></small><b class="teal" id="PR"></b></div>
+    <div><small>净无功 Q<sub>L</sub></small><b class="amber" id="QR"></b></div>
+  </div>
+  <div id="balance"></div>
+  <div class="hint" id="behavior"></div>
+</section>
+<noscript>启用 JavaScript 后可使用滑块调整实验参数。</noscript>
+</main>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const num = id => Number($(id).value)
+const show = (id,val) => { $(id).textContent=val }
+const fmt = (v,n=2) => (Math.abs(v)<.5*10**(-n)?0:v).toFixed(n)
+const signed = (x,n=2) => (x>=.5*10**(-n)?'+':'')+fmt(x,n)
+const rect = (a,b) => fmt(a)+(b<-.005?' − j':' + j')+fmt(Math.abs(b))
+const {sin,cos,PI,SQRT2,hypot,atan2}=Math
+const rad=PI/180
+const mode=['capacity','circuit'].includes(location.search.slice(1)) ? location.search.slice(1) : 'wave'
+const title={wave:'波形与能量方向',capacity:'补偿前后的功率三角形',circuit:'串联电路中的无功交换'}
+document.title=title[mode]
+show('title',title[mode])
+$(mode).hidden=false
+const blue='var(--blue)',teal='var(--teal)',amber='var(--amber)',red='var(--red)'
+const grid='var(--grid)',ink='var(--ink)',dim='var(--dim)',paper='var(--paper)'
+function line(x,y,X,Y,color=grid,w=1,dash='none'){
+  return `<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="${color}" stroke-width="${w}" stroke-dasharray="${dash}"/>`
+}
+function text(x,y,label,color=dim,align='middle',cls=''){
+  return `<text x="${x}" y="${y}" fill="${color}" text-anchor="${align}" class="${cls}">${label}</text>`
+}
+function dot(x,y,c){
+  return `<circle cx="${x}" cy="${y}" r="4" fill="${c}" stroke="${paper}" stroke-width="1.5"/>`
+}
+function activate(key,val){
+  document.querySelectorAll('[data-'+key+']').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===String(val))))
+}
+let topology='RLC'
+
+// 同一个时间游标贯穿两幅图。功率曲线按正负半平面分别填色。
+function chart(id,curves,t,mean){
+  const graph=$(id), power=id==='watts'
+  const w=Math.max(210,Math.round(graph.getBoundingClientRect().width || 570))
+  const h=power?190:148, left=46, right=w-10, top=12, bottom=h-25
+  const x=s=>left+(right-left)*s
+  const y=power ? p=>top+(4400-p)/6600*(bottom-top) : v=>top+(1-v)*(bottom-top)/2
+  let g=''
+  for(const ms of [0,5,10,15,20]){
+    const a=x(ms/20)
+    g+=line(a,top,a,bottom)+text(a,h-7,ms===20?'20 ms':ms,dim,ms===20?'end':'middle')
+  }
+  for(const v of power?[4400,2200,0,-2200]:[1,0,-1]){
+    g+=line(left,y(v),right,y(v),v===0?dim:grid)+text(left-6,y(v)+4,v,dim,'end')
+  }
+  const points=curves.map(([fn])=>Array.from({length:321},(_,i)=>fmt(x(i/320))+','+fmt(y(fn(i/320)))).join(' '))
+  if(power){
+    g+=`<defs><clipPath id="positive"><rect x="0" y="0" width="${w}" height="${y(0)}"/></clipPath>
+        <clipPath id="negative"><rect x="0" y="${y(0)}" width="${w}" height="${h}"/></clipPath></defs>`
+    for(const [name,color,opacity] of [['positive',teal,.13],['negative',red,.32]]){
+      g+=`<polygon points="${left},${y(0)} ${points[0]} ${right},${y(0)}" clip-path="url(#${name})" fill="${color}" opacity="${opacity}"/>`
+    }
+    g+=line(left,y(mean),right,y(mean),teal,2,'6 4')
+  }
+  g+=line(x(t),top,x(t),bottom,dim,1.3,'4 3')
+  curves.forEach(([fn,c],i)=>{
+    g+=`<polyline points="${points[i]}" stroke="${c}" stroke-width="2.1" fill="none" stroke-dasharray="${i?'6 3':'none'}"/>`
+    g+=dot(x(t),y(fn(t)),c)
+  })
+  graph.setAttribute('viewBox',`0 0 ${w} ${h}`)
+  graph.setAttribute('height',h)
+  graph.innerHTML=g
+}
+function drawWave(){
+  const deg=num('phase'),t=num('time')/20
+  // 预设角显示至小数点后两位，内部使用 3-4-5 三角形的准确角度。
+  const phi=Math.abs(deg)===36.87?Math.sign(deg)*atan2(3,4):deg*rad
+  const P=2200*cos(phi),Q=2200*sin(phi)
+  const u=s=>cos(2*PI*s), i=s=>cos(2*PI*s-phi), p=s=>4400*u(s)*i(s)
+  activate('phi',deg)
+  show('phi',signed(deg)+'°')
+  show('ms',fmt(t*20)+' ms')
+  show('P',fmt(P)+' W')
+  show('Q',signed(Q)+' var')
+  show('u',fmt(220*SQRT2*u(t))+' V')
+  show('i',fmt(10*SQRT2*i(t))+' A')
+  show('instant',fmt(p(t))+' W')
+  $('instant').className=p(t)<-.005?'red':'teal'
+  show('inphase',fmt(P*(1+cos(4*PI*t)))+' W')
+  show('quadrature',signed(Q*sin(4*PI*t))+' W')
+  chart('signals',[[u,blue],[i,amber]],t)
+  chart('watts',[[p,ink]],t,P)
+  const state=Math.abs(p(t))<.005?'此刻功率为零':p(t)>0?'此刻负载吸收能量':'此刻负载向电源返还能量'
+  show('transfer',`${state}。绿色面积表示吸收，红色面积表示回送。每周期净吸收 ${fmt(P*.02)} J。此时负载阻抗为 ${rect(22*cos(phi),22*sin(phi))} Ω。`)
+}
+function drawCapacity(){
+  const q=num('comp'), Q=1320-q,P=1760,S=hypot(P,Q),I=S/220
+  const angle=atan2(Q,P),R=1
+  activate('q',q)
+  show('q',q+' var')
+  show('qnet',signed(Q,0)+' var')
+  show('snet',fmt(S)+' VA')
+  show('amps','线路电流 '+fmt(I)+' A')
+  show('pf',fmt(P/S,3))
+  show('loss',fmt(R*I*I)+' W')
+  const over=I>10
+  show('rating',over?'超过上限':I===10?'达到上限':'低于上限')
+  $('rating').className=over?'red':'teal'
+  $('meter').setAttribute('aria-valuenow',fmt(I))
+  $('fill').style.width=100*I/16+'%'
+  $('fill').style.background=over?red:teal
+  const x=38,y=124,k=.069,a=x+k*P,b=y-k*Q
+  let g=line(x,12,x,275,dim)+line(12,y,300,y,dim)
+  g+=text(x-8,20,'Q',amber,'end')+text(303,y+4,'P',teal,'start')
+  if(Q!==0){
+    const side=Q>0?-1:1
+    g+=`<polygon points="${x},${y} ${a},${y} ${a},${b}" fill="${blue}" opacity=".09"/>`
+    g+=line(a,y,a,b,amber,3)+line(x,y,a,b,blue,3)
+    const mid=(b+y)/2
+    g+=text(a+10,y+side*Math.max(18,Math.abs(mid-y))+4,'Q = '+signed(Q,0)+' var',amber,'start')
+    g+=text((x+a)/2,mid+side*14,'S',blue)
+    if(Math.abs(b-y)>18){
+      const dx=23*cos(angle),dy=-23*sin(angle)
+      g+=`<path d="M${x+23} ${y} A23 23 0 0 ${Q>0?0:1} ${x+dx} ${y+dy}" fill="none" stroke="${ink}"/>`
+    }
+    if(Math.abs(b-y)>12){
+      g+=line(a-9,y+side*9,a,y+side*9,dim)+line(a-9,y,a-9,y+side*9,dim)
+    }
+  }
+  g+=line(x,y,a,y,teal,3)
+  g+=text((x+a)/2,y+(Q>=0?21:-10),Q===0?'P = S = 1760':'P = 1760 W',teal)
+  g+=dot(x,y,ink)+dot(a,b,blue)
+  g+=text(310,23,'φ = '+signed(angle/rad)+'°',ink,'end')
+  $('triangle').innerHTML=g
+  show('net',`原负载电流保持 10 A。线路电流相量为 ${rect(8,-Q/220)} A。${Q>0?'线路仍需向负载端传送无功。':Q<0?'补偿过量，负载端向线路反送无功。':'线路只传送有功，电流达到最小值。'}`)
+}
+function diagram(L,C,f,XL,XC){
+  // 电源在左，电阻、电感、电容依次串联，未接入的元件用导线短接。
+  let shape=`<g fill="none" stroke="${ink}" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M37 89V55H99l5 -9 9 18 9 -18 9 18 9 -18 9 18 5 -9H196"/>
+    <circle cx="37" cy="111" r="22"/>
+    <path d="M23 111Q30 94 37 111T51 111 M37 133V170H385V55H330"/>
+    <path d="M196 55${L?'a8 8 0 0 1 16 0 a8 8 0 0 1 16 0 a8 8 0 0 1 16 0 a8 8 0 0 1 16 0':'H260'}H316"/>
+    <path d="${C?'M316 36V74 M330 36V74':'M316 55H330'}"/>
+    </g><path d="M80 55l-11 -6v12Z" fill="${blue}"/>`
+  shape+=text(66,39,'I<tspan baseline-shift="sub" font-size="11">L</tspan>',blue)+text(67,112,'220 V',blue,'start')+text(67,133,f+' Hz',dim,'start')
+  shape+=text(127,23,'R<tspan baseline-shift="sub" font-size="11">L</tspan> = 17.6 Ω',ink)+text(228,23,L?'L':'导线',L?blue:dim)+text(323,23,C?'C':'导线',C?amber:dim)
+  if(L) shape+=text(221,89,'X<tspan baseline-shift="sub" font-size="10">ind</tspan> = '+fmt(XL)+' Ω',blue,'middle','parameter')
+  if(C) shape+=text(325,106,'X<tspan baseline-shift="sub" font-size="10">cap</tspan> = '+fmt(XC)+' Ω',amber,'middle','parameter')
+  shape+=text(249,140,'感抗、容抗均取正值',dim,'middle','parameter')
+  $('schematic').innerHTML=shape
+}
+function drawCircuit(){
+  activate('type',topology)
+  const f=num('freq'),w=2*PI*f,R=17.6
+  const L=topology==='RC'?0:13.2/(100*PI)*num('ind')
+  const C=topology==='RL'?0:1/(100*PI*13.2)*num('cap')
+  const XL=w*L,XC=C?1/(w*C):0
+  const X=Math.abs(XL-XC)<1e-10?0:XL-XC
+  const I=220/hypot(R,X), P=R*I*I, Q=X*I*I, phi=atan2(X,R)
+  $('ind').disabled=!L
+  $('cap').disabled=!C
+  show('indVal',L?fmt(L*1000)+' mH（×'+fmt(num('ind'))+'）':'未接入')
+  show('capVal',C?fmt(C*1e6)+' μF（×'+fmt(num('cap'))+'）':'未接入')
+  show('hz',f+' Hz')
+  diagram(L,C,f,XL,XC)
+  $('impedance').innerHTML=`阻抗 Z<sub>L</sub> = ${rect(R,X)} Ω　相角差 φ = ${signed(phi/rad)}°`
+  show('I',fmt(I)+' A')
+  show('PR',fmt(P)+' W')
+  show('QR',signed(Q)+' var')
+  const inductor=L?`<div>电感　<b class="blue">${signed(XL*I*I)} var</b>　电压 ${fmt(XL*I)} V　最大磁场能量 ${fmt(L*I*I)} J</div>`:''
+  const capacitor=C?`<div>电容　<b class="amber">${signed(-XC*I*I)} var</b>　电压 ${fmt(XC*I)} V　最大电场能量 ${fmt(C*(XC*I)**2)} J</div>`:''
+  $('balance').innerHTML=inductor+capacitor
+  const state=X>0?'感抗较大，电流滞后电压。':X<0?'容抗较大，电流超前电压。':'串联谐振，两种无功正好抵消，电流与电压同相。'
+  show('behavior',`${state} 电流相量为 ${rect(I*cos(phi),-I*sin(phi))} A。${L&&C?'当前谐振频率为 '+fmt(1/(2*PI*Math.sqrt(L*C)))+' Hz。':''}`)
+}
+const draw={wave:drawWave,capacity:drawCapacity,circuit:drawCircuit}[mode]
+for(const b of document.querySelectorAll('button[data-phi],button[data-q],button[data-type]')){
+  b.onclick=()=>{
+    if(b.dataset.phi!=null)$('phase').value=b.dataset.phi
+    if(b.dataset.q!=null)$('comp').value=b.dataset.q
+    if(b.dataset.type) topology=b.dataset.type
+    draw()
+  }
+}
+$('reset').onclick=()=>{
+  document.querySelectorAll('input').forEach(el=>{el.value=el.defaultValue})
+  topology='RLC'
+  draw()
+}
+document.addEventListener('input',draw)
+window.addEventListener('resize',draw)
+draw()
+if(window.frameElement && typeof ResizeObserver!=='undefined'){
+  const main=document.querySelector('main')
+  const fit=()=>{window.frameElement.style.height=Math.ceil(main.getBoundingClientRect().height+2)+'px'}
+  new ResizeObserver(fit).observe(main)
+  fit()
+}
+</script>
+</body>
+</html>
